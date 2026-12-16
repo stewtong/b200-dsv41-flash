@@ -1,5 +1,6 @@
 """Exercise complete releases, including removal of a whole, otherwise valid supplement."""
 import json
+import math
 import shutil
 import sys
 import tempfile
@@ -15,6 +16,12 @@ import release1214 as release
 
 
 class TestRelease1214(unittest.TestCase):
+    def test_missed_turn_percentiles(self):
+        self.assertEqual(release.p95([1] * 18 + [math.inf] * 2), math.inf)
+        self.assertEqual(release.p95([1] * 19 + [math.inf]), math.inf)
+        self.assertEqual(release.p95([1] * 20 + [math.inf]), 1)
+        self.assertAlmostEqual(release.p95(range(20)), 18.05)
+
     def test_live(self):
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp) / "recomputed"

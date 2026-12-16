@@ -44,7 +44,8 @@ def p95(values):
     values = sorted(values)
     rank = .95 * (len(values) - 1)
     i = math.floor(rank)
-    if rank == i:
+    # Missed turns have infinite latency. Avoid subtracting infinity from itself.
+    if rank == i or values[i] == values[i + 1]:
         return values[i]
     return values[i] + (values[i + 1] - values[i]) * (rank - i)
 

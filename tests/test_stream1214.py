@@ -1,5 +1,6 @@
 """No hardware, network access, credentials or live deployment required."""
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -154,6 +155,41 @@ class Portable(unittest.TestCase):
         with self.assertRaises(ValueError):
             rp.verify(dest)
 
+    def test_live_engram_profiles(self):
+        if (HERE / "recipes.json").exists():
+            flags = rp.read(HERE / "recipes.json")["argv"]
+            baseline = flags[flags.index("serve"):]
+        else:
+            baseline = rp.read(HERE / "configs/1214/baseline.json")["args"]
+        resident = baseline.copy()
+        index = resident.index("--engram-config") + 1
+        self.assertEqual(json.loads(resident[index]), {"cpu_offload": True})
+        resident[index] = '{"cpu_offload":false}'
+        unrelated = baseline.copy()
+        unrelated[unrelated.index("--max-num-seqs") + 1] = "32"
+        for arm, expected, wrong in [("A0", baseline, resident), ("A1", baseline, unrelated),
+                                     ("E1", resident, unrelated), ("E1", resident, baseline)]:
+            with self.subTest(arm=arm, flags=wrong):
+                info = rec.fixture_info("profile", arm, "full", 1214)
+                info["effective_flags"] = expected
+                meta = rec.metadata(info, "live")
+                self.assertEqual(meta["profile_sha"], rp.digest(rp.canonical(expected)))
+                info["effective_flags"] = wrong
+                self.assertRaisesRegex(ValueError, "profile", rec.metadata, info, "live")
+
+        # A valid checksum on the wrong configuration must not authorize E1.
+        source = HERE / ("results" if (HERE / "reproduce").is_dir() else "benchmarks/results")
+        core = source / "1214-single-stream/core"
+        altered = self.base / "altered"
+        shutil.copytree(core / "E1", altered)
+        meta = rp.read(altered / "study.json")
+        meta["profile_sha"] = rp.digest(rp.canonical(unrelated))
+        (altered / "study.json").write_bytes(rp.canonical(meta))
+        (altered / "SHA256SUMS").write_text("".join(
+            f"{rp.digest((altered/k).read_bytes())}  {k}\n" for k in rp.FILES))
+        with self.assertRaisesRegex(ValueError, "profile"):
+            rp.compare([core / "A0", altered, core / "A1"])
+
     def test_controls_and_decisions(self):
         paths = [self.base/k for k in ("A0", "E1", "A1")]
         for path in paths:
@@ -166,7 +202,8 @@ class Portable(unittest.TestCase):
         # Unit-level decision math only. No live-mode artifacts are emitted.
         arms = [data(path.name) for path in paths]
         for m, rows in arms:
-            m.update(source="live", qualifications=dict.fromkeys(rec.CHECKS, True))
+            m.update(source="live", profile_sha=rp.ENGRAM_PROFILES[m["arm"]],
+                     qualifications=dict.fromkeys(rec.CHECKS, True))
         for row in arms[1][1]:
             if row["input"] == 192000:
                 row["first_ns"] = 750000

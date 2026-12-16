@@ -15,6 +15,11 @@ REVISION = "1589ebaad349c28fa53ee02584ff0b48c1728522"
 IMAGE = "vllm/vllm-openai@sha256:626d4b152473e627bf5e90e91e4e37a654e9e3701c27926e89acec55a6cc3c56"
 SCHEMA = "single-stream-1214/v1"
 LIMIT = 1048576
+# SHA-256 of canonical serve arguments. These pins also work in standalone
+# copies of the replay tools. Tests derive both from the launch configuration.
+CONTROL_SHA = "93a9f9cd0546cf9b04ed7cdf8097a78400eee3d579b8ffd9fbdf77653134dd3d"
+RESIDENT_SHA = "60fad9170598849839894ff16e5f4b01e66dce00c4fb12095bea37729a3fbda2"
+ENGRAM_PROFILES = {"A0": CONTROL_SHA, "E1": RESIDENT_SHA, "A1": CONTROL_SHA}
 VARIANTS = ("A0", "E1", "E2", "G1", "G2", "S1a", "S1b", "D1", "D2", "D3", "C1", "C2", "A1")
 # Input length, output budget, prefix state, parallel requests in one burst.
 SCREEN = [(8000, 256, "cold", 1), (8000, 2048, "cold", 1),
@@ -84,6 +89,12 @@ def specs(meta):
     return [task for batch in schedule(meta["seed"], meta["mode"]) for task in batch]
 
 
+def validate_profile(meta):
+    if meta["source"] == "live" and meta["arm"] in ENGRAM_PROFILES:
+        require(meta["profile_sha"] == ENGRAM_PROFILES[meta["arm"]],
+                "unexpected live profile for " + meta["arm"])
+
+
 def validate(meta, rows):
     require(set(meta) == {"schema", "source", "arm", "seed", "mode", "revision",
                           "image", "schedule_sha", "profile_sha", "recorder_sha",
@@ -93,6 +104,7 @@ def validate(meta, rows):
             and meta["image"] == IMAGE, "identity mismatch")
     require(all(is_hash(meta[k]) for k in ("profile_sha", "recorder_sha", "window_sha")),
             "invalid binding")
+    validate_profile(meta)
     checks = meta["qualifications"]
     require(set(checks) == {"tools", "vision", "fast", "think", "continuation",
                              "cache", "streaming", "telemetry", "context"}

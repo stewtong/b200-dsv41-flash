@@ -55,6 +55,7 @@ def metadata(info, source):
              seed=info["seed"], revision=rp.REVISION, image=rp.IMAGE,
              window_sha=digest(info["window"].encode()), recorder_sha=source_hash(),
              profile_sha=digest(canonical(info["effective_flags"])), qualifications=info["checks"])
+    rp.validate_profile(m)
     m["schedule_sha"] = digest(canonical(rp.specs(m)))
     return m
 

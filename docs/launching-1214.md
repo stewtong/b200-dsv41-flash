@@ -99,7 +99,7 @@ python3 -B reproduce/benchmark_1214.py template
 
 The measured layout targets GPU indices 4 through 7 on an eight-GPU host. The renderer can display different mappings. The recorder enforces the study layout. No standalone four-GPU performance result is implied.
 
-Add `--resident` to render the experimental variant. It changes only the Engram CPU offload argument. Both measured deployments used the same 44 model arguments as the baseline. The examples below describe a new local installation and were not run as a deployment during package review.
+Add `--resident` to render E1. For a live A0 or A1, record the exact 44 baseline arguments starting at `serve`. For E1, change only the value following `--engram-config` to `{"cpu_offload":false}`. The recorder and replay check the SHA-256 of the canonical argument list for each arm. An unrelated change, even with a fresh checksum, fails validation. These examples describe a new local installation and were not run as a deployment during package review.
 
 ### Start and check an isolated engine
 
