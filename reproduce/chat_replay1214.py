@@ -19,6 +19,8 @@ LONG = [(256000, 2048, 0), (512000, 512, 0), (512000, 512, 1), (1024000, 128, 0)
 PILOTS = [("A0", "pilot-8000-256-0-0-1", False),
           ("A0", "pilot-64000-512-1-0-1", True), ("A0", "pilot-64000-512-1-0-1", False)]
 TARGETS = {"decode64": 10, "e2e64": 10, "first64": 15, "first192": 10}
+# Percentage points, matching the core comparator. Keep the recorded ratios unrounded.
+PCT_TOLERANCE = 1e-8
 FIELDS = "prompt seed n cached output finish done ok repeat_flag first_ms total decode e2e".split()
 COUNTERS = ("request_success_total", "num_preemptions_total", "prefix_cache_hits_total")
 FILES = {"chat.json", "analysis.json", "SHA256SUMS"}
@@ -155,10 +157,11 @@ def paired(rows, control, full, extract=metrics):
 
 
 def wins(scores):
-    if any(s["paired_pct"] < (-10 if name.startswith("c") else -5)
+    if any(s["paired_pct"] < (-10 if name.startswith("c") else -5) - PCT_TOLERANCE
            for name, s in scores.items()):
         return []
-    return sorted(name for name, threshold in TARGETS.items() if scores[name]["paired_pct"] >= threshold)
+    return sorted(name for name, threshold in TARGETS.items()
+                  if scores[name]["paired_pct"] >= threshold - PCT_TOLERANCE)
 
 
 def summarize(rows):
@@ -225,7 +228,7 @@ def analyze(data):
             item["timing"] = "missing-control"
             if drift is not None:
                 both = set(wins(full["A0"])) & set(wins(full["A1"]))
-                stable = sorted(k for k in both if abs(drift[k]["paired_pct"]) <= 5)
+                stable = sorted(k for k in both if abs(drift[k]["paired_pct"]) <= 5 + PCT_TOLERANCE)
                 item.update(stable=stable, timing="timing-pass" if stable else "drift" if both else "no-pass")
     sensitivity = {arm: {a: paired(rows, tables[a], True, cell_metrics)
                          for a in controls if a != arm}

@@ -2,6 +2,7 @@
 import json
 import math
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,24 @@ import release1214 as release
 
 
 class TestRelease1214(unittest.TestCase):
+    def test_fixed_comparison_cli_requires_one_input(self):
+        study = RESULTS / release.PAIRED
+        src = study / "fixed.csv"
+        cmd = [sys.executable, "-B", TOOLS / "fixed1214.py"]
+        with tempfile.TemporaryDirectory() as tmp:
+            def run(*args):
+                return subprocess.run([*cmd, *args], cwd=tmp, capture_output=True)
+
+            self.assertEqual(run("--help").returncode, 0)
+            for args in ((), (src, src), ("missing.csv",)):
+                with self.subTest(args=args):
+                    result = run(*args)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(result.stdout)
+            result = run(src)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, (study / "guardrails.csv").read_bytes())
+
     def test_missed_turn_percentiles(self):
         self.assertEqual(release.p95([1] * 18 + [math.inf] * 2), math.inf)
         self.assertEqual(release.p95([1] * 19 + [math.inf]), math.inf)

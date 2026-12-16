@@ -1,4 +1,5 @@
 """Offline fixed-output comparison. Read the aggregate CSV produced by the report."""
+import argparse
 import csv
 import math
 import statistics
@@ -54,6 +55,11 @@ def write(rows, out):
 
 
 if __name__ == '__main__':
-    path = Path(sys.argv[1]) if len(sys.argv) == 2 else Path(__file__).resolve().parent / 'fixed.csv'
-    with path.open(newline='') as f:
-        write(csv.DictReader(f), sys.stdout)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path", type=Path, help="path to the study's fixed.csv")
+    path = parser.parse_args().path
+    try:
+        with path.open(newline="") as f:
+            write(csv.DictReader(f), sys.stdout)
+    except OSError as exc:
+        parser.error(str(exc))

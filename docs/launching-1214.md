@@ -154,14 +154,39 @@ Set the four variables to the new private directory, completed form, model ID an
 
 ### Capture the ten timed long retrievals separately
 
-For each new full measurement use fresh sibling directories `LONG_RAW` and `LONG_EXPORT` outside the checkout. Keep all output paths disjoint from the sealed inputs. Set `tool=reproduce`. The following commands contact the isolated engine during capture only. Seal and independently copy both raw directories before changing the engine. Preserve the core manifest digest from the protected copy.
+For each new full measurement use fresh sibling directories `LONG_RAW` and `LONG_EXPORT` outside the checkout. Keep all output paths disjoint from the sealed inputs. Set `tool=reproduce`. The following commands contact the isolated engine during capture only.
 
 ```sh
 set -eu
 tool=reproduce
 python3 -B "$tool/million1214.py" capture "$PRIVATE_RUN" "$LONG_RAW" --live
+```
+
+Before exporting, seal both raw directories and copy them to protected storage. Set `MIRROR` to the protected parent containing independent copies named `core` and `long`. Keep this copy separate from the working tree. Compare both manifests and use the protected core digest for verification.
+
+```sh
+set -eu
+digest=$(python3 - "$PRIVATE_RUN" "$LONG_RAW" "$MIRROR" <<'PY'
+import hashlib
+from pathlib import Path
+import sys
+
+core, long_run, mirror = map(Path, sys.argv[1:])
+for name, raw in (("core", core), ("long", long_run)):
+    source = raw / "manifest.json"
+    protected = mirror / name / "manifest.json"
+    if source.samefile(protected) or protected.is_symlink():
+        raise SystemExit(f"{name} needs an independent manifest")
+    data = protected.read_bytes()
+    if data != source.read_bytes():
+        raise SystemExit(f"{name} manifest mismatch")
+    if name == "core":
+        digest = hashlib.sha256(data).hexdigest()
+print(digest)
+PY
+)
 python3 -B "$tool/million1214.py" export "$PRIVATE_RUN" "$LONG_RAW" "$LONG_EXPORT"
-digest=$(python3 -c 'import hashlib,sys,pathlib; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())' "$PRIVATE_RUN/manifest.json")
+
 python3 -B "$tool/million1214.py" verify "$EXPORT" "$LONG_EXPORT" --manifest-sha "$digest"
 python3 -B "$tool/million1214.py" reproduce "$EXPORT" "$LONG_EXPORT" --manifest-sha "$digest" | cmp - "$LONG_EXPORT/summary.json"
 ```

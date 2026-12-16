@@ -154,6 +154,31 @@ class ChatReplay(unittest.TestCase):
         self.assertEqual(d["clean_pairs"], 0)
         self.assertIsNone(d["clean_pct"])
 
+    def test_inclusive_first_text_target_and_control_drift(self):
+        data = fixture(True)
+        for candidate, closing, expected in (
+                (449, 500, "timing-pass"), (450, 500, "timing-pass"), (451, 500, "no-pass"),
+                (440, 524, "timing-pass"), (440, 525, "timing-pass"), (440, 526, "drift")):
+            with self.subTest(candidate=candidate, closing=closing):
+                for arm, value in (("D3", candidate), ("A1", closing)):
+                    for row in cell(data, arm, (192000, 512, 1)):
+                        row["results"][0]["first_ms"] = value
+                report = chat.analyze(data)["comparisons"]["D3"]
+                self.assertEqual(report["timing"], expected)
+
+    def test_inclusive_targets_and_loss_limits(self):
+        for target, threshold in chat.TARGETS.items():
+            scores = {name: {"paired_pct": 0} for name in chat.TARGETS}
+            scores[target]["paired_pct"] = threshold - 1e-13
+            for name, limit in (("warm64", -5), ("c8-cold", -10)):
+                scores[name] = {"paired_pct": limit - 1e-13}
+                self.assertEqual(chat.wins(scores), [target])
+                scores[name]["paired_pct"] = limit - 0.001
+                self.assertEqual(chat.wins(scores), [])
+                del scores[name]
+            scores[target]["paired_pct"] = threshold - 0.001
+            self.assertEqual(chat.wins(scores), [])
+
     def test_finalist_drift_and_concurrent_burst(self):
         data = fixture(True)
         for row in cell(data, "D3"):
