@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1070" role="img">
+<title>Controls before and after profiling on four B200 GPUs</title>
+<desc>Each point shows a median and each line spans ten bursts. Each row has its own scale.</desc>
+<rect width="1120" height="1070" fill="#ffffff"/>
+<g font-family="Arial, sans-serif" fill="#152438">
+<text x="32" y="43" font-size="29" text-anchor="start" font-weight="700" fill="#152438">Controls before and after profiling on four B200 GPUs</text>
+<text x="32" y="74" font-size="18" text-anchor="start" font-weight="400" fill="#152438">DeepSeek V4.1 Flash 1214   /   vLLM 0.35.0   /   One engine   /   controls-stable</text>
+<text x="32" y="104" font-size="16" text-anchor="start" font-weight="400" fill="#152438">Dots show medians. Lines span ten bursts. Each row has its own scale. K = 1,000 tokens.</text>
+<text x="812" y="141" font-size="17" text-anchor="middle" font-weight="700" fill="#435678">Before</text>
+<text x="977" y="141" font-size="17" text-anchor="middle" font-weight="700" fill="#94521b">Restored</text>
+<text x="32" y="141" font-size="18" text-anchor="start" font-weight="700" fill="#152438">Single stream</text>
+<rect x="24" y="153" width="1072" height="94" fill="#f3f6fa"/>
+<text x="32" y="190" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   First text (ms)</text>
+<text x="32" y="214" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Lower is faster</text>
+<path d="M372.9 178.0 H661.0" stroke="#435678" stroke-width="3"/>
+<circle cx="535.26" cy="178.0" r="5" fill="#435678"/>
+<text x="812" y="196" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">534.06</text>
+<path d="M365.0 202.0 H563.49" stroke="#94521b" stroke-width="3"/>
+<circle cx="482.29" cy="202.0" r="5" fill="#94521b"/>
+<text x="977" y="196" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">532.77</text>
+<text x="365" y="234" font-size="14" text-anchor="start" font-weight="400" fill="#152438">529.92</text>
+<text x="661" y="234" font-size="14" text-anchor="end" font-weight="400" fill="#152438">537.11</text>
+<text x="32" y="291" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   Decode tokens/s</text>
+<text x="32" y="315" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M365.0 279.0 H586.86" stroke="#435678" stroke-width="3"/>
+<circle cx="406.84" cy="279.0" r="5" fill="#435678"/>
+<text x="812" y="297" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">558.02</text>
+<path d="M392.45 303.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="441.95" cy="303.0" r="5" fill="#94521b"/>
+<text x="977" y="297" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">576.28</text>
+<text x="365" y="335" font-size="14" text-anchor="start" font-weight="400" fill="#152438">536.26</text>
+<text x="661" y="335" font-size="14" text-anchor="end" font-weight="400" fill="#152438">690.20</text>
+<rect x="24" y="355" width="1072" height="94" fill="#f3f6fa"/>
+<text x="32" y="392" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   Output tokens/s</text>
+<text x="32" y="416" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M365.0 380.0 H588.27" stroke="#435678" stroke-width="3"/>
+<circle cx="407.05" cy="380.0" r="5" fill="#435678"/>
+<text x="812" y="398" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">487.32</text>
+<path d="M392.05 404.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="443.24" cy="404.0" r="5" fill="#94521b"/>
+<text x="977" y="398" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">501.30</text>
+<text x="365" y="436" font-size="14" text-anchor="start" font-weight="400" fill="#152438">471.08</text>
+<text x="661" y="436" font-size="14" text-anchor="end" font-weight="400" fill="#152438">585.42</text>
+<text x="32" y="493" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Warm 192K / 512   |   First text (ms)</text>
+<text x="32" y="517" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Lower is faster</text>
+<path d="M432.51 481.0 H574.14" stroke="#435678" stroke-width="3"/>
+<circle cx="528.15" cy="481.0" r="5" fill="#435678"/>
+<text x="812" y="499" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">63.25</text>
+<path d="M365.0 505.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="449.81" cy="505.0" r="5" fill="#94521b"/>
+<text x="977" y="499" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">61.50</text>
+<text x="365" y="537" font-size="14" text-anchor="start" font-weight="400" fill="#152438">59.60</text>
+<text x="661" y="537" font-size="14" text-anchor="end" font-weight="400" fill="#152438">66.23</text>
+<text x="32" y="584" font-size="18" text-anchor="start" font-weight="700" fill="#152438">Concurrent output tokens/s across the burst</text>
+<rect x="24" y="595" width="1072" height="94" fill="#f3f6fa"/>
+<text x="32" y="632" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   4 streams</text>
+<text x="32" y="656" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M384.93 620.0 H557.05" stroke="#435678" stroke-width="3"/>
+<circle cx="509.39" cy="620.0" r="5" fill="#435678"/>
+<text x="812" y="638" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">1,160.75</text>
+<path d="M365.0 644.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="489.62" cy="644.0" r="5" fill="#94521b"/>
+<text x="977" y="638" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">1,154.02</text>
+<text x="365" y="676" font-size="14" text-anchor="start" font-weight="400" fill="#152438">1,111.59</text>
+<text x="661" y="676" font-size="14" text-anchor="end" font-weight="400" fill="#152438">1,212.37</text>
+<text x="32" y="733" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Warm 64K / 512   |   4 streams</text>
+<text x="32" y="757" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M365.0 721.0 H509.16" stroke="#435678" stroke-width="3"/>
+<circle cx="429.37" cy="721.0" r="5" fill="#435678"/>
+<text x="812" y="739" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">1,540.15</text>
+<path d="M383.66 745.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="454.74" cy="745.0" r="5" fill="#94521b"/>
+<text x="977" y="739" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">1,569.79</text>
+<text x="365" y="777" font-size="14" text-anchor="start" font-weight="400" fill="#152438">1,464.99</text>
+<text x="661" y="777" font-size="14" text-anchor="end" font-weight="400" fill="#152438">1,810.64</text>
+<rect x="24" y="797" width="1072" height="94" fill="#f3f6fa"/>
+<text x="32" y="834" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   8 streams</text>
+<text x="32" y="858" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M365.0 822.0 H656.26" stroke="#435678" stroke-width="3"/>
+<circle cx="504.15" cy="822.0" r="5" fill="#435678"/>
+<text x="812" y="840" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">1,577.30</text>
+<path d="M458.61 846.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="576.24" cy="846.0" r="5" fill="#94521b"/>
+<text x="977" y="840" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">1,599.87</text>
+<text x="365" y="878" font-size="14" text-anchor="start" font-weight="400" fill="#152438">1,533.74</text>
+<text x="661" y="878" font-size="14" text-anchor="end" font-weight="400" fill="#152438">1,626.40</text>
+<text x="32" y="935" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Warm 64K / 512   |   8 streams</text>
+<text x="32" y="959" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M381.2 923.0 H554.93" stroke="#435678" stroke-width="3"/>
+<circle cx="471.92" cy="923.0" r="5" fill="#435678"/>
+<text x="812" y="941" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">2,463.32</text>
+<path d="M365.0 947.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="460.31" cy="947.0" r="5" fill="#94521b"/>
+<text x="977" y="941" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">2,454.65</text>
+<text x="365" y="979" font-size="14" text-anchor="start" font-weight="400" fill="#152438">2,383.38</text>
+<text x="661" y="979" font-size="14" text-anchor="end" font-weight="400" fill="#152438">2,604.71</text>
+<text x="32" y="1031" font-size="16" text-anchor="start" font-weight="400" fill="#152438">Both controls use CPU Engram offload and bounded replay. Neither includes profiler timings.</text>
+</g>
+</svg>

@@ -1,5 +1,7 @@
 # Keep Engram CPU offload enabled on 1214
 
+A [separate sliding-window replay experiment](profile-1214.md) kept CPU offload enabled and excluded all interrupted comparisons.
+
 Moving Engram to GPU memory reduced reported key/value cache capacity by 73.7%, from 38.34 million to 10.09 million tokens. The speed comparison was **inconclusive**. On one engine at 64K input and 2,048 output, single-stream median cold decode was 10.21% higher than the opening control and 8.22% higher than the closing control. Median paired changes were +0.43% and −2.18%. The target required 10% against each.
 
 One 1214 engine used four B200s on an eight-GPU host while the other served traffic. The original (A0) and restored (A1) settings used Engram CPU offload. The candidate (E1) changed only `--engram-config` to `{"cpu_offload":false}`. All three used vLLM 0.35.0 with five speculative draft tokens. The [observed settings](../results/1214-single-stream/profiles.json) include the candidate's recorded startup interval of 1,588.8 seconds. Comparable control startup intervals and exact memory peaks are unavailable.

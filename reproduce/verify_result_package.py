@@ -108,6 +108,9 @@ def tuning(root):
 
 def verify(root):
     runtime.verify_evidence_manifest(root)
+    if root.name in ('1214-profile-controls', '1214-prefix-replay'):
+        import profile_pins1214
+        return profile_pins1214.verify(root)
     if root.name == '1214-paired-k5' or (root.name == '1214-single-stream' and
             (root.parent.name == 'results' or (root / 'core').exists() or
              (root / 'profiles.json').exists() or (root / 'long').exists())):
