@@ -1,9 +1,17 @@
 <!-- register: repository guide | reader: applied AI researcher judging serving and benchmarking evidence, then a reproducer | consumed: top-down read; the first screen decides whether to open a study -->
-# DeepSeek V4.1 Flash 1017 on eight NVIDIA B200 GPUs
+# DeepSeek V4.1 Flash 1214 and 1017 on eight NVIDIA B200 GPUs
+
+## 1214 improved aggregate throughput at eight concurrent requests
+
+With 64,000 input and 2,048 fixed output tokens, two four-GPU engines delivered **1,823 output tokens/s on 1214 versus 1,423 on 1017**, a 28.1% increase. Both the checkpoint and vLLM changed. Single-request throughput was inconclusive. Four warm case medians took 22 to 41 ms longer to reach first text. In separate Think replays, repetition flags rose from 4.83% to 7.79%. [Study, exclusions and drift](docs/paired-k5-1214.md)
+
+For 1214, keep Engram CPU offload enabled. Moving Engram to GPU memory reduced reported cache capacity by 73.7% and the single-engine speed comparison was inconclusive. [Measured tradeoffs and 1M retrieval](docs/single-stream-tuning.md) · [Launch settings and offline replay](docs/launching-1214.md)
+
+## Earlier 1017 studies
 
 Measurements of [DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) served with vLLM on one eight-B200 node: capacity at a latency target with thinking enabled, static DSpark speculative decoding with five draft tokens (K5) against no speculation (NoSpec), and four parallel layouts from 8K to 1M input tokens. Each study publishes sanitized tables, its configuration and a checksum-verified result package. DSpark integration in vLLM is tracked in [vLLM issue 46910](https://github.com/vllm-project/vllm/issues/46910).
 
-## Findings
+### Findings for 1017
 
 **With DSpark K5 and thinking on, two TP4 replicas met a 30-second completion p95 on every run of the two-replica sweep up to 0.544 eight-turn or 0.267 four-turn long-context conversations per second per node; without speculation, the same engine configuration missed it at the lowest load tested.** W1 conversations have eight turns with prompts of 49K to 116K tokens per turn; W2 conversations have four turns of 243K to 445K. Side by side on identical streams, NoSpec failed at 0.175 W1 and 0.081 W2 conversations/s per four-GPU engine (0.35 and 0.161 per node; completion p95 48.9 to 55.7 s) where K5 passed at 16.9 to 20.8 s; NoSpec's own limit was not located. In a separate paired capture at loads where NoSpec already missed the target, K5 turns took 0.38 times as long as NoSpec on W1 (95% interval over conversations 0.35 to 0.40) and 0.47 times on W2 (0.40 to 0.55), with 2.5 to 2.6 times the decode rate; those ratios include NoSpec's queueing and larger running batches. ([capacity study](results/capacity-at-latency-target/report.md#k5-against-nospec))
 
@@ -27,6 +35,8 @@ These are single-node measurements of whole configurations. Generated answers in
 
 | Study | Scope | Accepted data |
 | --- | --- | --- |
+| [1214 versus 1017](docs/paired-k5-1214.md) | Two TP4 engines, fixed output, natural tasks and Think replay | [120 groups](results/1214-paired-k5/coverage.csv) |
+| [1214 Engram placement](docs/single-stream-tuning.md) | One TP4 engine, CPU offload versus GPU residency | [999 observations including 30 long retrievals](results/1214-single-stream/metrics.csv) |
 | [Capacity at a latency target](results/capacity-at-latency-target/report.md) | `2xtp4` K5, `2xtp4` NoSpec and `dep8` K5; thinking on, natural output up to 4,096 tokens; two multi-turn workloads; 30 s completion p95 target | 64 windows (46 node-level verdicts), a paired turn-level capture and two trace-replay controls, November 19 to 20, 2026 |
 | [Multi-turn load](results/sustained-speculation-layouts/report.md) | `2xtp4` and `dep8`, K5 on and off; thinking off, 400 forced output tokens | 39 core windows and one diagnostic; acceptance and finite-window latency |
 | [K5 validation](results/finalist-validation/README.md) | K5 against NoSpec on `2xtp4`: natural-stop bursts, open-loop load, quality panel | Captured November 8 to 9, 2026 |
@@ -79,7 +89,7 @@ With 400 forced output tokens and thinking off, K5 reduced completion p95 on bot
 
 Earlier versions of this table labeled these loads 0.45 and 0.32, the generator's settings. K5 acceptance length ranged from 2.707 to 3.126. A cache-confounded client control left this study's maximum sustainable rates unqualified. Against the capacity study, the much lower p95 at the same W1 arrival rate most likely reflects 400 forced output tokens instead of thinking output up to 4,096, though prompts and client also differ.
 
-## What was measured
+## Configurations for the six earlier 1017 studies
 
 | Layout | Engines | GPUs per engine | Parallelism per engine | Attention backend | KV cache format |
 | --- | ---: | ---: | --- | --- | --- |
@@ -88,7 +98,7 @@ Earlier versions of this table labeled these loads 0.45 and 0.32, the generator'
 | `2xdep4` | 2 | 4 | Data parallel 4, expert parallel 4 | `FLASHINFER_MLA_SPARSE_DSV41` | `fp8` |
 | `dep8` | 1 | 8 | Data parallel 8, expert parallel 8 | `FLASHMLA_MEGA_ATTN_DSV41` | `fp8_ds_mla` |
 
-Every study used the pinned image `vllm/vllm-openai@sha256:aeb580d55ee3dcccd7b5c78d7871326f367bee5cfd8ca8e411c253d7983a0046` (vLLM `0.33.0rc1.dev447+ge0d00e4b8`) and model revision `1bae0e1088993b9b82de08f59de5be5a34e42170`, with a 1,048,576-token sequence limit and prefix caching. K5 uses five draft tokens, probabilistic draft sampling, block rejection and adaptive verification off. The [configuration guide](docs/frozen-configurations.md) and each study's `configuration.json` have the full serving arguments and CPU placement; the [comparison contract](docs/comparison-contract.md) defines the burst metrics.
+The six earlier 1017 studies used the pinned image `vllm/vllm-openai@sha256:aeb580d55ee3dcccd7b5c78d7871326f367bee5cfd8ca8e411c253d7983a0046` (vLLM `0.33.0rc1.dev447+ge0d00e4b8`) and model revision `1bae0e1088993b9b82de08f59de5be5a34e42170`, with a 1,048,576-token sequence limit and prefix caching. K5 uses five draft tokens, probabilistic draft sampling, block rejection and adaptive verification off. The [configuration guide](docs/frozen-configurations.md) and each study's `configuration.json` have the full serving arguments and CPU placement; the [comparison contract](docs/comparison-contract.md) defines the burst metrics.
 
 ## Limits
 
@@ -116,6 +126,8 @@ The studies do not establish production reliability.
 Python 3.12 or later. These commands recompute table arithmetic and check file hashes for each study:
 
 ```sh
+python3 -B reproduce/verify_result_package.py results/1214-paired-k5
+python3 -B reproduce/verify_result_package.py results/1214-single-stream
 python3 -B reproduce/verify_result_package.py results/capacity-at-latency-target
 python3 -B reproduce/verify_result_package.py results/sustained-speculation-layouts
 python3 -B reproduce/verify_result_package.py results/finalist-validation

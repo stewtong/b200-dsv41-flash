@@ -1,0 +1,68 @@
+{
+  "A0": {
+    "backend": "FLASHINFER_MLA_SPARSE_DSV41",
+    "core_manifest": "d4b36a2c8861e2a095494dfb50747254183c890e25d1f63f5ad4852346015157",
+    "cuda": "13.0",
+    "driver": "580.173.02",
+    "engram": "true",
+    "kv_tokens": 38341849,
+    "limit": 1048576,
+    "peak_memory": "unavailable, sampled separately",
+    "speculation": {
+      "cpu_offload": "true",
+      "enable_adaptive_verification": "false",
+      "max_num_batched_tokens": "8192",
+      "max_num_seqs": "64",
+      "num_speculative_tokens": "5",
+      "sparse_indexer_topk_backend": "auto",
+      "use_thp": "false"
+    },
+    "startup_seconds": "unavailable",
+    "tp": 4,
+    "version": "0.35.0"
+  },
+  "A1": {
+    "backend": "FLASHINFER_MLA_SPARSE_DSV41",
+    "core_manifest": "a74e296a201406eafd70494c264b8ffa0b996b2826f6cc247e65d29dba0260a3",
+    "cuda": "13.0",
+    "driver": "580.173.02",
+    "engram": "true",
+    "kv_tokens": 38341849,
+    "limit": 1048576,
+    "peak_memory": "unavailable, sampled separately",
+    "speculation": {
+      "cpu_offload": "true",
+      "enable_adaptive_verification": "false",
+      "max_num_batched_tokens": "8192",
+      "max_num_seqs": "64",
+      "num_speculative_tokens": "5",
+      "sparse_indexer_topk_backend": "auto",
+      "use_thp": "false"
+    },
+    "startup_seconds": "unavailable",
+    "tp": 4,
+    "version": "0.35.0"
+  },
+  "E1": {
+    "backend": "FLASHINFER_MLA_SPARSE_DSV41",
+    "core_manifest": "d1dd4bc4554ffbc4cd99e1b708ccb25004352c074e1f6140de84a5c1c7548865",
+    "cuda": "13.0",
+    "driver": "580.173.02",
+    "engram": "false",
+    "kv_tokens": 10090487,
+    "limit": 1048576,
+    "peak_memory": "unavailable, sampled separately",
+    "speculation": {
+      "cpu_offload": "false",
+      "enable_adaptive_verification": "false",
+      "max_num_batched_tokens": "8192",
+      "max_num_seqs": "64",
+      "num_speculative_tokens": "5",
+      "sparse_indexer_topk_backend": "auto",
+      "use_thp": "false"
+    },
+    "startup_seconds": 1588.8122548395768,
+    "tp": 4,
+    "version": "0.35.0"
+  }
+}

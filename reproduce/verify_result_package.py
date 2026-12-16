@@ -108,6 +108,24 @@ def tuning(root):
 
 def verify(root):
     runtime.verify_evidence_manifest(root)
+    if root.name == '1214-paired-k5' or (root.name == '1214-single-stream' and
+            (root.parent.name == 'results' or (root / 'core').exists() or
+             (root / 'profiles.json').exists() or (root / 'long').exists())):
+        import release1214
+        return release1214.verify(root)
+    if root.name == '1214-single-stream':
+        if (root / 'chat.json').exists():
+            import chat_replay1214
+            return chat_replay1214.brief(chat_replay1214.verify(root))
+        import replay1214
+        if (root / 'comparison.json').exists():
+            result = replay1214.verify_bundle(root)
+            if result['source'] != 'fixture':
+                raise ValueError('live comparisons need the complete release with long trials')
+            return result
+        metadata, rows = replay1214.verify(root)
+        return dict(source=metadata['source'], trials=len(rows), arm=metadata['arm'],
+                    verdict='descriptive-only')
     if root.name == 'fixed-comparison':
         return verify_comparison_tables.verify(root / 'tables')
     if root.name == 'context-1m-output2048':
