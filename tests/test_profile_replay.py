@@ -133,6 +133,15 @@ class ProfileTests(unittest.TestCase):
         bad[6]["steps"][0]["padded"] = 64000
         self.assertRaises(ValueError, trace.summarize, bad)
 
+    def test_decode_counts_must_support_reported_output(self):
+        data = rp.read(DATA / "1214-profile-controls" / "diagnostics.json")
+        for row in data["observations"]:
+            for group in row.get("steps", []):
+                if group["phase"] == "verify":
+                    group["accepted"] = 0
+        with self.assertRaisesRegex(ValueError, "insufficient decode tokens"):
+            trace.summarize(data["observations"])
+
     def test_integrity(self):
         for name, decoder, filename in (
             ("1214-profile-controls", controls, "controls.json"),

@@ -118,6 +118,12 @@ def validate(row):
         else ([(8000, 8192, 1)] if row["input"] == 8000 else [(6656, 6656, 1), (8192, 8192, 7)])
     )
     require(grid == expected, "unexpected prefill grid")
+    # Prefill emits one token. Each verification step can add one sampled
+    # token and its accepted drafts. The output cap can trim the last step.
+    capacity = 1 + sum(
+        g["steps"] + g["accepted"] for g in groups if g["phase"] == "verify"
+    )
+    require(capacity >= row["output"], "insufficient decode tokens")
 
 
 def summarize(rows):

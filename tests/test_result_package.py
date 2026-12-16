@@ -3,6 +3,7 @@ import copy
 import csv
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,24 @@ import verify_result_package as verify
 
 
 class ResultPackageTest(unittest.TestCase):
+    def test_cli_manifest_errors_keep_caller_path_private(self):
+        with tempfile.TemporaryDirectory() as parent:
+            root = Path(parent) / '1214-profile-controls'
+            root.mkdir()
+            for manifest in (None, 'invalid\n', '0' * 64 + '  controls.json\n'):
+                with self.subTest(manifest=manifest):
+                    if manifest is not None:
+                        (root / 'SHA256SUMS').write_text(manifest)
+                        (root / 'controls.json').write_text('{}')
+                    result = subprocess.run(
+                        [sys.executable, '-B', verify.__file__, root],
+                        capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertEqual(result.stdout, '')
+                    self.assertRegex(result.stderr, r'^Package verification failed \(\w+\)\n$')
+                    self.assertNotIn(parent, result.stderr)
+
     def supplement_rows(self):
         return [dict(output_tokens=o, layout=layout, cache=cache, concurrency=c,
                      verdict='accepted', repetitions=3, requests=3*c,

@@ -85,7 +85,7 @@ python3 -B "$cli" bundle "$work/1214-single-stream" "$work/A0" "$work/E1" "$work
 python3 -B reproduce/verify_result_package.py "$work/1214-single-stream"
 ```
 
-Expect 323 observations per arm. The final result must say `fixture-only`. The three checks include two long-context retrievals and a follow-up. Twelve timed workloads contribute 120 bursts and 320 requests. Single-stream inputs cover 8K through 512K. The 64K checks include concurrent bursts of four and eight. Use `--mode screen` for 28 observations with five repetitions per short workload. A screen cannot produce a final comparison.
+Expect 323 observations per arm. The final result must say `fixture-only`. The three checks include two long-context retrievals and an independent 8K request. Twelve timed workloads contribute 120 bursts and 320 requests. Single-stream inputs cover 8K through 512K. The 64K checks include concurrent bursts of four and eight. Use `--mode screen` for 28 observations with five repetitions per short workload. A screen cannot produce a final comparison.
 
 Each export contains a schema and run identity, a sanitized timing table, summary statistics, a throughput chart and checksums. `verify` regenerates the package, including the chart, from the recorded trial rows. `compare A0 E1 A1` prints paired changes instead of writing a bundle. Retain private manifests separately to establish provenance. Checksums detect changes after sealing. They do not authenticate an operator or reproduce an answer's content.
 

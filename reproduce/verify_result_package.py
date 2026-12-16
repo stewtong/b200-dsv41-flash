@@ -6,6 +6,7 @@ import math
 import importlib.util
 from pathlib import Path
 import statistics
+import sys
 
 import runtime
 import verify_comparison_tables
@@ -158,4 +159,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     args = parser.parse_args()
-    print(json.dumps(verify(args.directory)))
+    try:
+        result = verify(args.directory)
+    except (OSError, ValueError, TypeError, LookupError, ArithmeticError, AssertionError,
+            AttributeError, csv.Error, runtime.RuntimeErrorClosed) as exc:
+        # Paths and malformed records can contain private caller data.
+        print(f"Package verification failed ({type(exc).__name__})", file=sys.stderr)
+        raise SystemExit(1) from None
+    print(json.dumps(result))
