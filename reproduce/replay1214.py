@@ -20,7 +20,7 @@ LIMIT = 1048576
 CONTROL_SHA = "93a9f9cd0546cf9b04ed7cdf8097a78400eee3d579b8ffd9fbdf77653134dd3d"
 RESIDENT_SHA = "60fad9170598849839894ff16e5f4b01e66dce00c4fb12095bea37729a3fbda2"
 ENGRAM_PROFILES = {"A0": CONTROL_SHA, "E1": RESIDENT_SHA, "A1": CONTROL_SHA}
-VARIANTS = ("A0", "E1", "E2", "G1", "G2", "S1a", "S1b", "D1", "D2", "D3", "C1", "C2", "A1")
+VARIANTS = ("A0", "E1", "E2", "G1", "G2", "S1a", "S1b", "D1", "D2", "D3", "C1", "C2", "W1", "A1")
 # Input length, output budget, prefix state, parallel requests in one burst.
 SCREEN = [(8000, 256, "cold", 1), (8000, 2048, "cold", 1),
           (64000, 2048, "cold", 1), (64000, 512, "warm", 1),
@@ -90,6 +90,9 @@ def specs(meta):
 
 
 def validate_profile(meta):
+    if meta["source"] == "live" and meta["arm"] == "W1":
+        require(meta["profile_sha"] == "10bc696a46aba9d3f065c9fac3a0d3323781b513f49a4ad9f4e75ec807a14338",
+                "unexpected sliding-window profile")
     if meta["source"] == "live" and meta["arm"] in ENGRAM_PROFILES:
         require(meta["profile_sha"] == ENGRAM_PROFILES[meta["arm"]],
                 "unexpected live profile for " + meta["arm"])

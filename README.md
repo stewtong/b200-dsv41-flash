@@ -7,6 +7,8 @@ With 64,000 input and 2,048 fixed output tokens, two four-GPU engines delivered 
 
 For 1214, keep Engram CPU offload enabled. Moving Engram to GPU memory reduced reported cache capacity by 73.7% and the single-engine speed comparison was inconclusive. [Measured tradeoffs and 1M retrieval](docs/single-stream-tuning.md) · [Launch settings and offline replay](docs/launching-1214.md)
 
+On one 1214 engine, warm prefixes left 128 uncached tokens but the scheduler issued 256. Disabling bounded replay missed every target. Control drift made the result inconclusive. Keep the existing settings. [Profile, recovery limits and offline replay](docs/profile-1214.md)
+
 ## Earlier 1017 studies
 
 Measurements of [DeepSeek-V4.1-Flash-1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017) served with vLLM on one eight-B200 node: capacity at a latency target with thinking enabled, static DSpark speculative decoding with five draft tokens (K5) against no speculation (NoSpec), and four parallel layouts from 8K to 1M input tokens. Each study publishes sanitized tables, its configuration and a checksum-verified result package. DSpark integration in vLLM is tracked in [vLLM issue 46910](https://github.com/vllm-project/vllm/issues/46910).
@@ -37,6 +39,8 @@ These are single-node measurements of whole configurations. Generated answers in
 | --- | --- | --- |
 | [1214 versus 1017](docs/paired-k5-1214.md) | Two TP4 engines, fixed output, natural tasks and Think replay | [120 groups](results/1214-paired-k5/coverage.csv) |
 | [1214 Engram placement](docs/single-stream-tuning.md) | One TP4 engine, CPU offload versus GPU residency | [999 observations including 30 long retrievals](results/1214-single-stream/metrics.csv) |
+| [1214 sliding-window replay](docs/profile-1214.md) | One TP4 engine, 16 traces and two unprofiled controls | [666 observations](results/1214-profile-controls/controls.json) |
+| [1214 bounded replay disabled](docs/profile-1214.md#disabling-bounded-replay-missed-every-target) | Separate three-run comparison on one TP4 engine | [999 observations](results/1214-prefix-replay/comparison.json) |
 | [Capacity at a latency target](results/capacity-at-latency-target/report.md) | `2xtp4` K5, `2xtp4` NoSpec and `dep8` K5; thinking on, natural output up to 4,096 tokens; two multi-turn workloads; 30 s completion p95 target | 64 windows (46 node-level verdicts), a paired turn-level capture and two trace-replay controls, November 19 to 20, 2026 |
 | [Multi-turn load](results/sustained-speculation-layouts/report.md) | `2xtp4` and `dep8`, K5 on and off; thinking off, 400 forced output tokens | 39 core windows and one diagnostic; acceptance and finite-window latency |
 | [K5 validation](results/finalist-validation/README.md) | K5 against NoSpec on `2xtp4`: natural-stop bursts, open-loop load, quality panel | Captured November 8 to 9, 2026 |

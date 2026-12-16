@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1070" role="img">
+<title>Disabling bounded replay on four B200 GPUs</title>
+<desc>Each point shows a median and each line spans ten bursts. Each row has its own scale.</desc>
+<rect width="1120" height="1070" fill="#ffffff"/>
+<g font-family="Arial, sans-serif" fill="#152438">
+<text x="32" y="43" font-size="29" text-anchor="start" font-weight="700" fill="#152438">Disabling bounded replay on four B200 GPUs</text>
+<text x="32" y="74" font-size="18" text-anchor="start" font-weight="400" fill="#152438">DeepSeek V4.1 Flash 1214   /   vLLM 0.35.0   /   One engine   /   inconclusive</text>
+<text x="32" y="104" font-size="16" text-anchor="start" font-weight="400" fill="#152438">Dots show medians. Lines span ten bursts. Each row has its own scale. K = 1,000 tokens.</text>
+<text x="754" y="141" font-size="17" text-anchor="middle" font-weight="700" fill="#435678">Before</text>
+<text x="890" y="141" font-size="17" text-anchor="middle" font-weight="700" fill="#00796b">Replay off</text>
+<text x="1026" y="141" font-size="17" text-anchor="middle" font-weight="700" fill="#94521b">Restored</text>
+<text x="32" y="141" font-size="18" text-anchor="start" font-weight="700" fill="#152438">Single stream</text>
+<rect x="24" y="153" width="1072" height="94" fill="#f3f6fa"/>
+<text x="32" y="190" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   First text (ms)</text>
+<text x="32" y="214" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Lower is faster</text>
+<path d="M366.46 174.0 H369.79" stroke="#435678" stroke-width="3"/>
+<circle cx="368.06" cy="174.0" r="5" fill="#435678"/>
+<text x="754" y="196" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">534.70</text>
+<path d="M657.05 190.0 H661.0" stroke="#00796b" stroke-width="3"/>
+<circle cx="659.26" cy="190.0" r="5" fill="#00796b"/>
+<text x="890" y="196" font-size="18" text-anchor="middle" font-weight="700" fill="#00796b">953.54</text>
+<path d="M365.0 206.0 H367.31" stroke="#94521b" stroke-width="3"/>
+<circle cx="366.37" cy="206.0" r="5" fill="#94521b"/>
+<text x="1026" y="196" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">532.26</text>
+<text x="365" y="234" font-size="14" text-anchor="start" font-weight="400" fill="#152438">530.29</text>
+<text x="661" y="234" font-size="14" text-anchor="end" font-weight="400" fill="#152438">956.05</text>
+<text x="32" y="291" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   Decode tokens/s</text>
+<text x="32" y="315" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M365.0 275.0 H557.91" stroke="#435678" stroke-width="3"/>
+<circle cx="443.88" cy="275.0" r="5" fill="#435678"/>
+<text x="754" y="297" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">573.45</text>
+<path d="M376.87 291.0 H573.9" stroke="#00796b" stroke-width="3"/>
+<circle cx="465.84" cy="291.0" r="5" fill="#00796b"/>
+<text x="890" y="297" font-size="18" text-anchor="middle" font-weight="700" fill="#00796b">592.99</text>
+<path d="M445.31 307.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="458.54" cy="307.0" r="5" fill="#94521b"/>
+<text x="1026" y="297" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">586.49</text>
+<text x="365" y="335" font-size="14" text-anchor="start" font-weight="400" fill="#152438">503.26</text>
+<text x="661" y="335" font-size="14" text-anchor="end" font-weight="400" fill="#152438">766.65</text>
+<rect x="24" y="355" width="1072" height="94" fill="#f3f6fa"/>
+<text x="32" y="392" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   Output tokens/s</text>
+<text x="32" y="416" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M404.97 376.0 H575.12" stroke="#435678" stroke-width="3"/>
+<circle cx="475.95" cy="376.0" r="5" fill="#435678"/>
+<text x="754" y="398" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">499.03</text>
+<path d="M365.0 392.0 H506.14" stroke="#00796b" stroke-width="3"/>
+<circle cx="430.87" cy="392.0" r="5" fill="#00796b"/>
+<text x="890" y="398" font-size="18" text-anchor="middle" font-weight="700" fill="#00796b">464.79</text>
+<path d="M477.86 408.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="489.12" cy="408.0" r="5" fill="#94521b"/>
+<text x="1026" y="398" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">509.03</text>
+<text x="365" y="436" font-size="14" text-anchor="start" font-weight="400" fill="#152438">414.75</text>
+<text x="661" y="436" font-size="14" text-anchor="end" font-weight="400" fill="#152438">639.58</text>
+<text x="32" y="493" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Warm 192K / 512   |   First text (ms)</text>
+<text x="32" y="517" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Lower is faster</text>
+<path d="M465.75 477.0 H634.23" stroke="#435678" stroke-width="3"/>
+<circle cx="539.3" cy="477.0" r="5" fill="#435678"/>
+<text x="754" y="499" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">65.95</text>
+<path d="M530.63 493.0 H661.0" stroke="#00796b" stroke-width="3"/>
+<circle cx="622.06" cy="493.0" r="5" fill="#00796b"/>
+<text x="890" y="499" font-size="18" text-anchor="middle" font-weight="700" fill="#00796b">69.77</text>
+<path d="M365.0 509.0 H470.52" stroke="#94521b" stroke-width="3"/>
+<circle cx="419.99" cy="509.0" r="5" fill="#94521b"/>
+<text x="1026" y="499" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">60.45</text>
+<text x="365" y="537" font-size="14" text-anchor="start" font-weight="400" fill="#152438">57.92</text>
+<text x="661" y="537" font-size="14" text-anchor="end" font-weight="400" fill="#152438">71.57</text>
+<text x="32" y="584" font-size="18" text-anchor="start" font-weight="700" fill="#152438">Concurrent output tokens/s across the burst</text>
+<rect x="24" y="595" width="1072" height="94" fill="#f3f6fa"/>
+<text x="32" y="632" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   4 streams</text>
+<text x="32" y="656" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M494.46 616.0 H574.85" stroke="#435678" stroke-width="3"/>
+<circle cx="564.28" cy="616.0" r="5" fill="#435678"/>
+<text x="754" y="638" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">1,156.60</text>
+<path d="M365.0 632.0 H409.53" stroke="#00796b" stroke-width="3"/>
+<circle cx="390.4" cy="632.0" r="5" fill="#00796b"/>
+<text x="890" y="638" font-size="18" text-anchor="middle" font-weight="700" fill="#00796b">924.27</text>
+<path d="M529.43 648.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="555.55" cy="648.0" r="5" fill="#94521b"/>
+<text x="1026" y="638" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">1,144.93</text>
+<text x="365" y="676" font-size="14" text-anchor="start" font-weight="400" fill="#152438">890.33</text>
+<text x="661" y="676" font-size="14" text-anchor="end" font-weight="400" fill="#152438">1,285.84</text>
+<text x="32" y="733" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Warm 64K / 512   |   4 streams</text>
+<text x="32" y="757" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M365.0 717.0 H532.95" stroke="#435678" stroke-width="3"/>
+<circle cx="408.62" cy="717.0" r="5" fill="#435678"/>
+<text x="754" y="739" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">1,491.45</text>
+<path d="M392.72 733.0 H571.73" stroke="#00796b" stroke-width="3"/>
+<circle cx="462.74" cy="733.0" r="5" fill="#00796b"/>
+<text x="890" y="739" font-size="18" text-anchor="middle" font-weight="700" fill="#00796b">1,545.61</text>
+<path d="M378.37 749.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="420.26" cy="749.0" r="5" fill="#94521b"/>
+<text x="1026" y="739" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">1,503.09</text>
+<text x="365" y="777" font-size="14" text-anchor="start" font-weight="400" fill="#152438">1,447.79</text>
+<text x="661" y="777" font-size="14" text-anchor="end" font-weight="400" fill="#152438">1,744.04</text>
+<rect x="24" y="797" width="1072" height="94" fill="#f3f6fa"/>
+<text x="32" y="834" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Cold 64K / 2,048   |   8 streams</text>
+<text x="32" y="858" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M617.19 818.0 H657.92" stroke="#435678" stroke-width="3"/>
+<circle cx="639.49" cy="818.0" r="5" fill="#435678"/>
+<text x="754" y="840" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">1,584.90</text>
+<path d="M365.0 834.0 H391.84" stroke="#00796b" stroke-width="3"/>
+<circle cx="371.32" cy="834.0" r="5" fill="#00796b"/>
+<text x="890" y="840" font-size="18" text-anchor="middle" font-weight="700" fill="#00796b">1,184.93</text>
+<path d="M621.31 850.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="633.83" cy="850.0" r="5" fill="#94521b"/>
+<text x="1026" y="840" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">1,576.46</text>
+<text x="365" y="878" font-size="14" text-anchor="start" font-weight="400" fill="#152438">1,175.51</text>
+<text x="661" y="878" font-size="14" text-anchor="end" font-weight="400" fill="#152438">1,616.98</text>
+<text x="32" y="935" font-size="17" text-anchor="start" font-weight="700" fill="#152438">Warm 64K / 512   |   8 streams</text>
+<text x="32" y="959" font-size="15" text-anchor="start" font-weight="400" fill="#152438">Higher is faster</text>
+<path d="M574.84 919.0 H643.51" stroke="#435678" stroke-width="3"/>
+<circle cx="623.84" cy="919.0" r="5" fill="#435678"/>
+<text x="754" y="941" font-size="18" text-anchor="middle" font-weight="700" fill="#435678">2,506.35</text>
+<path d="M365.0 935.0 H638.41" stroke="#00796b" stroke-width="3"/>
+<circle cx="588.65" cy="935.0" r="5" fill="#00796b"/>
+<text x="890" y="941" font-size="18" text-anchor="middle" font-weight="700" fill="#00796b">2,415.53</text>
+<path d="M561.04 951.0 H661.0" stroke="#94521b" stroke-width="3"/>
+<circle cx="599.62" cy="951.0" r="5" fill="#94521b"/>
+<text x="1026" y="941" font-size="18" text-anchor="middle" font-weight="700" fill="#94521b">2,443.84</text>
+<text x="365" y="979" font-size="14" text-anchor="start" font-weight="400" fill="#152438">1,838.31</text>
+<text x="661" y="979" font-size="14" text-anchor="end" font-weight="400" fill="#152438">2,602.26</text>
+<text x="32" y="1031" font-size="16" text-anchor="start" font-weight="400" fill="#152438">Warm 192K first text drifted by 8.34% between controls. The limit was 5%. Both controls used bounded replay.</text>
+</g>
+</svg>

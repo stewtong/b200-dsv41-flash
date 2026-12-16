@@ -2,7 +2,9 @@
 
 Use the [baseline configuration](../configs/1214/baseline.json) for one engine with tensor parallelism across four B200s (TP4), vLLM 0.35.0 and a combined 1,048,576-token limit. Measurements used an eight-GPU host. The [release pins](../configs/1214/releases.json) also identify the earlier deployment.
 
-## Recompute the two measured studies offline
+For the separate Systems diagnostics and W1 experiment, [verify the profiling controls](profile-1214.md#verify-the-controls-and-redraw-the-figure-offline).
+
+## Recompute the deployment and Engram comparisons offline
 
 Use Python 3.12 or later at repository root. The replay uses the standard library and needs no GPU, credentials or private files. Use a new output directory. The two package names select different studies.
 
@@ -23,7 +25,7 @@ done
 
 The [deployment comparison](paired-k5-1214.md) checks 120 groups and 27,933 completions in 27,934 scheduled requests. Input pins bind the complete measurement tables. The verifier recounts timings, exclusions, mixed deadlines and window passes. Channel counts and engine diagnostics remain recorded observations. The [Engram comparison](single-stream-tuning.md) checks 969 core observations and 30 separate long retrievals. Of the 999 observations, 990 were timed. The 450 one-token warm primes are separate. Check the three long exports against the reviewed manifest digests and the matching core. The verdict must be `inconclusive`. Fixture results below do not carry this evidence.
 
-The repository entry point verifies both measured packages. Use temporary directories outside `results/` for the separate synthetic and Chat examples.
+The same repository entry point verifies the deployment and Engram packages. Use temporary directories outside `results/` for the separate synthetic and Chat examples.
 
 ```sh
 for study in 1214-paired-k5 1214-single-stream
@@ -83,7 +85,7 @@ python3 -B "$cli" bundle "$work/1214-single-stream" "$work/A0" "$work/E1" "$work
 python3 -B reproduce/verify_result_package.py "$work/1214-single-stream"
 ```
 
-Expect 323 observations per arm. The final result must say `fixture-only`. The three checks include two long-context retrievals and a follow-up. Twelve timed workloads contribute 120 bursts and 320 requests. Single-stream inputs cover 8K through 512K. The 64K checks include concurrent bursts of four and eight. Use `--mode screen` for 28 observations with five repetitions per short workload. A screen cannot produce a final comparison.
+Expect 323 observations per arm. The final result must say `fixture-only`. The three checks include two long-context retrievals and an independent 8K request. Twelve timed workloads contribute 120 bursts and 320 requests. Single-stream inputs cover 8K through 512K. The 64K checks include concurrent bursts of four and eight. Use `--mode screen` for 28 observations with five repetitions per short workload. A screen cannot produce a final comparison.
 
 Each export contains a schema and run identity, a sanitized timing table, summary statistics, a throughput chart and checksums. `verify` regenerates the package, including the chart, from the recorded trial rows. `compare A0 E1 A1` prints paired changes instead of writing a bundle. Retain private manifests separately to establish provenance. Checksums detect changes after sealing. They do not authenticate an operator or reproduce an answer's content.
 

@@ -18,7 +18,7 @@ def schedule(seed):
 
 
 def binding(meta, manifest):
-    require(meta["mode"] == "full" and meta["arm"] in ("A0", "E1", "A1")
+    require(meta["mode"] == "full" and meta["arm"] in ("A0", "E1", "W1", "A1")
             and rp.is_hash(manifest), "wrong core")
     return dict(schema="long-retrieval-1214/v1", core=meta, manifest=manifest,
                 generator=digest(Path(__file__).read_bytes()),
@@ -71,11 +71,23 @@ ARCHIVED_ROWS = {
 }
 
 
+# Complete canonical rows, including the exact historical producer and manifest.
+PROFILE_ARCHIVE = {
+    "874c6d2b2dd4338a1080aa52f99a8da83037f8f39a9767931f612e15689fdf1a": "3e914ff13c519ce3168f38bfe2373f8e233bf952f6872cec9d517ea1554d57f6",
+    "60520ed09f7c648e20d3628aa30adcdf1aaeb5eb390c44c1dae3282a76a89caf": "3e914ff13c519ce3168f38bfe2373f8e233bf952f6872cec9d517ea1554d57f6",
+    "58c204a4c2567b5fa2411379099a9edbceebe8142d93f9cd5f60d411d5a2c24d": "3e914ff13c519ce3168f38bfe2373f8e233bf952f6872cec9d517ea1554d57f6",
+    "85813e87ac3fde5d1c7a8bffd4b9e0280133e8c7efa2c64d22cc231fe430d95d": "4c1e4aeb8e24d824a8223d56db83bc07c05bb8f6562ba75c7d10c80790dab9d7",
+    "c66107ab589423b17ac4fd46490b15ba472d854184ea4e7936555683c57bb1cc": "4c1e4aeb8e24d824a8223d56db83bc07c05bb8f6562ba75c7d10c80790dab9d7",
+}
+
+
 def package(meta, data):
     header, rows = data["binding"], data["rows"]
     expected = binding(meta, header["manifest"])
     if digest(canonical(data)) in ARCHIVED_ROWS:
         expected["generator"] = "0557f30c8c50fe7591083ce4eab0e7395cc2b1037e73ab2d3f683c46c6f3ec2b"
+    elif digest(canonical(data)) in PROFILE_ARCHIVE:
+        expected["generator"] = PROFILE_ARCHIVE[digest(canonical(data))]
     require(header == expected and set(data) == {"binding", "rows"},
             "supplement binding")
     require(len(rows) == 10 and len({r["ids_sha"] for r in rows}) == 10, "count or reuse")

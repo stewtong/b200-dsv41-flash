@@ -6,6 +6,7 @@ import math
 import importlib.util
 from pathlib import Path
 import statistics
+import sys
 
 import runtime
 import verify_comparison_tables
@@ -108,6 +109,9 @@ def tuning(root):
 
 def verify(root):
     runtime.verify_evidence_manifest(root)
+    if root.name in ('1214-profile-controls', '1214-prefix-replay'):
+        import profile_pins1214
+        return profile_pins1214.verify(root)
     if root.name == '1214-paired-k5' or (root.name == '1214-single-stream' and
             (root.parent.name == 'results' or (root / 'core').exists() or
              (root / 'profiles.json').exists() or (root / 'long').exists())):
@@ -155,4 +159,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
     args = parser.parse_args()
-    print(json.dumps(verify(args.directory)))
+    try:
+        result = verify(args.directory)
+    except (OSError, ValueError, TypeError, LookupError, ArithmeticError, AssertionError,
+            AttributeError, csv.Error, runtime.RuntimeErrorClosed) as exc:
+        # Paths and malformed records can contain private caller data.
+        print(f"Package verification failed ({type(exc).__name__})", file=sys.stderr)
+        raise SystemExit(1) from None
+    print(json.dumps(result))
