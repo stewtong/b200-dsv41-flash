@@ -20,6 +20,8 @@
 !/results/finalist-validation/
 !/results/sustained-speculation-layouts/
 !/results/capacity-at-latency-target/
+!/results/1214-single-stream/
+!/results/1214-paired-k5/
 
 # Runtime captures, incident evidence, archives and credentials.
 __pycache__/

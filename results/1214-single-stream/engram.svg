@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="780" viewBox="0 0 1040 780">
+<title>Engram on four B200 GPUs. Medians of ten bursts per workload</title>
+<rect width="1040" height="780" fill="#fbfaf6"/>
+<g font-family="Arial, sans-serif" font-size="16" fill="#142738">
+<text x="28" y="40" font-size="24" font-weight="bold">Engram on one four-GPU engine</text>
+<text x="28" y="68">Median of ten bursts per setting. Each row has a separate scale. KV capacity is a single observation.</text>
+<text x="455" y="109" font-weight="bold">Original</text>
+<text x="645" y="109" font-weight="bold">GPU resident</text>
+<text x="835" y="109" font-weight="bold">Restored</text>
+<text x="28" y="146">8K / 256 cold, 1 stream   ·   First text, ms</text>
+<text x="455" y="146">74.75</text>
+<rect x="455" y="151" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="146">72.75</text>
+<rect x="645" y="151" width="150.84" height="5" fill="#a34e21"/>
+<text x="835" y="146">73.25</text>
+<rect x="835" y="151" width="151.88" height="5" fill="#14675f"/>
+<text x="28" y="182">8K / 2048 cold, 1 stream   ·   First text, ms</text>
+<text x="455" y="182">76.92</text>
+<rect x="455" y="187" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="182">73.67</text>
+<rect x="645" y="187" width="148.45" height="5" fill="#a34e21"/>
+<text x="835" y="182">74.58</text>
+<rect x="835" y="187" width="150.28" height="5" fill="#14675f"/>
+<text x="28" y="218">64K / 512 warm, 1 stream   ·   First text, ms</text>
+<text x="455" y="218">37.19</text>
+<rect x="455" y="223" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="218">32.55</text>
+<rect x="645" y="223" width="135.65" height="5" fill="#a34e21"/>
+<text x="835" y="218">33.11</text>
+<rect x="835" y="223" width="138.02" height="5" fill="#14675f"/>
+<text x="28" y="254">64K / 512 warm, 1 stream   ·   Output, tokens/s</text>
+<text x="455" y="254">563.42</text>
+<rect x="455" y="259" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="254">540.36</text>
+<rect x="645" y="259" width="148.66" height="5" fill="#a34e21"/>
+<text x="835" y="254">544.70</text>
+<rect x="835" y="259" width="149.85" height="5" fill="#14675f"/>
+<text x="28" y="290">64K / 512 warm, 4 streams   ·   Output, tokens/s</text>
+<text x="455" y="290">1,538.03</text>
+<rect x="455" y="295" width="154.48" height="5" fill="#14675f"/>
+<text x="645" y="290">1,543.20</text>
+<rect x="645" y="295" width="155.00" height="5" fill="#a34e21"/>
+<text x="835" y="290">1,498.69</text>
+<rect x="835" y="295" width="150.53" height="5" fill="#14675f"/>
+<text x="28" y="326">64K / 512 warm, 8 streams   ·   Output, tokens/s</text>
+<text x="455" y="326">2,422.01</text>
+<rect x="455" y="331" width="150.70" height="5" fill="#14675f"/>
+<text x="645" y="326">2,491.08</text>
+<rect x="645" y="331" width="155.00" height="5" fill="#a34e21"/>
+<text x="835" y="326">2,419.52</text>
+<rect x="835" y="331" width="150.55" height="5" fill="#14675f"/>
+<text x="28" y="362">64K / 2048 cold, 1 stream   ·   First text, ms</text>
+<text x="455" y="362">534.34</text>
+<rect x="455" y="367" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="362">527.93</text>
+<rect x="645" y="367" width="153.14" height="5" fill="#a34e21"/>
+<text x="835" y="362">528.62</text>
+<rect x="835" y="367" width="153.34" height="5" fill="#14675f"/>
+<text x="28" y="398">64K / 2048 cold, 1 stream   ·   Decode, tokens/s</text>
+<text x="455" y="398">573.46</text>
+<rect x="455" y="403" width="140.64" height="5" fill="#14675f"/>
+<text x="645" y="398">632.00</text>
+<rect x="645" y="403" width="155.00" height="5" fill="#a34e21"/>
+<text x="835" y="398">583.99</text>
+<rect x="835" y="403" width="143.23" height="5" fill="#14675f"/>
+<text x="28" y="434">64K / 2048 cold, 1 stream   ·   Output, tokens/s</text>
+<text x="455" y="434">498.98</text>
+<rect x="455" y="439" width="142.26" height="5" fill="#14675f"/>
+<text x="645" y="434">543.68</text>
+<rect x="645" y="439" width="155.00" height="5" fill="#a34e21"/>
+<text x="835" y="434">507.77</text>
+<rect x="835" y="439" width="144.76" height="5" fill="#14675f"/>
+<text x="28" y="470">64K / 2048 cold, 4 streams   ·   Output, tokens/s</text>
+<text x="455" y="470">1,144.39</text>
+<rect x="455" y="475" width="153.31" height="5" fill="#14675f"/>
+<text x="645" y="470">1,156.99</text>
+<rect x="645" y="475" width="155.00" height="5" fill="#a34e21"/>
+<text x="835" y="470">1,140.42</text>
+<rect x="835" y="475" width="152.78" height="5" fill="#14675f"/>
+<text x="28" y="506">64K / 2048 cold, 8 streams   ·   Output, tokens/s</text>
+<text x="455" y="506">1,573.51</text>
+<rect x="455" y="511" width="154.03" height="5" fill="#14675f"/>
+<text x="645" y="506">1,583.37</text>
+<rect x="645" y="511" width="155.00" height="5" fill="#a34e21"/>
+<text x="835" y="506">1,567.51</text>
+<rect x="835" y="511" width="153.45" height="5" fill="#14675f"/>
+<text x="28" y="542">192K / 512 warm, 1 stream   ·   First text, ms</text>
+<text x="455" y="542">64.28</text>
+<rect x="455" y="547" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="542">57.14</text>
+<rect x="645" y="547" width="137.79" height="5" fill="#a34e21"/>
+<text x="835" y="542">58.20</text>
+<rect x="835" y="547" width="140.34" height="5" fill="#14675f"/>
+<text x="28" y="578">256K / 2048 cold, 1 stream   ·   First text, ms</text>
+<text x="455" y="578">2,248.20</text>
+<rect x="455" y="583" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="578">2,233.06</text>
+<rect x="645" y="583" width="153.96" height="5" fill="#a34e21"/>
+<text x="835" y="578">2,239.97</text>
+<rect x="835" y="583" width="154.43" height="5" fill="#14675f"/>
+<text x="28" y="614">512K / 512 cold, 1 stream   ·   First text, ms</text>
+<text x="455" y="614">4,942.67</text>
+<rect x="455" y="619" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="614">4,921.52</text>
+<rect x="645" y="619" width="154.34" height="5" fill="#a34e21"/>
+<text x="835" y="614">4,934.29</text>
+<rect x="835" y="619" width="154.74" height="5" fill="#14675f"/>
+<text x="28" y="650">512K / 512 warm, 1 stream   ·   First text, ms</text>
+<text x="455" y="650">122.78</text>
+<rect x="455" y="655" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="650">115.35</text>
+<rect x="645" y="655" width="145.62" height="5" fill="#a34e21"/>
+<text x="835" y="650">116.94</text>
+<rect x="835" y="655" width="147.62" height="5" fill="#14675f"/>
+<text x="28" y="686">1024K / 128 cold, 1 stream   ·   First text, ms</text>
+<text x="455" y="686">12,125.89</text>
+<rect x="455" y="691" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="686">12,081.39</text>
+<rect x="645" y="691" width="154.43" height="5" fill="#a34e21"/>
+<text x="835" y="686">12,114.60</text>
+<rect x="835" y="691" width="154.86" height="5" fill="#14675f"/>
+<text x="28" y="722">KV capacity, million tokens</text>
+<text x="455" y="722">38.34</text>
+<rect x="455" y="727" width="155.00" height="5" fill="#14675f"/>
+<text x="645" y="722">10.09</text>
+<rect x="645" y="727" width="40.79" height="5" fill="#a34e21"/>
+<text x="835" y="722">38.34</text>
+<rect x="835" y="727" width="155.00" height="5" fill="#14675f"/>
+</g></svg>

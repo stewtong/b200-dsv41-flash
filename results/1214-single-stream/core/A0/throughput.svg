@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="413">
+<title>live T-A0 | output tokens/s including prefill</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="monospace" font-size="13" fill="#173958">
+<text x="10" y="20">live T-A0 | output tokens/s including prefill</text>
+<text x="10" y="40">input-output-cache-concurrency                         median [min, max]  bursts</text>
+<text x="10" y="64">192000-512-warm-c1</text>
+<rect x="222" y="52" width="44.51" height="15" fill="#09726e"/>
+<text x="440" y="64">554.23 [497.95, 876.87] n=10</text>
+<text x="10" y="93">256000-2048-cold-c1</text>
+<rect x="222" y="81" width="31.37" height="15" fill="#09726e"/>
+<text x="440" y="93">390.56 [329.47, 399.77] n=10</text>
+<text x="10" y="122">512000-512-cold-c1</text>
+<rect x="222" y="110" width="7.49" height="15" fill="#09726e"/>
+<text x="440" y="122">93.31 [85.33, 93.74] n=10</text>
+<text x="10" y="151">512000-512-warm-c1</text>
+<rect x="222" y="139" width="62.52" height="15" fill="#09726e"/>
+<text x="440" y="151">778.40 [483.11, 792.57] n=10</text>
+<text x="10" y="180">64000-2048-cold-c1</text>
+<rect x="222" y="168" width="40.07" height="15" fill="#09726e"/>
+<text x="440" y="180">498.98 [473.34, 588.02] n=10</text>
+<text x="10" y="209">64000-2048-cold-c4</text>
+<rect x="222" y="197" width="91.91" height="15" fill="#09726e"/>
+<text x="440" y="209">1144.39 [1123.18, 1180.59] n=10</text>
+<text x="10" y="238">64000-2048-cold-c8</text>
+<rect x="222" y="226" width="126.37" height="15" fill="#09726e"/>
+<text x="440" y="238">1573.51 [1552.95, 1616.63] n=10</text>
+<text x="10" y="267">64000-512-warm-c1</text>
+<rect x="222" y="255" width="45.25" height="15" fill="#09726e"/>
+<text x="440" y="267">563.42 [518.54, 877.76] n=10</text>
+<text x="10" y="296">64000-512-warm-c4</text>
+<rect x="222" y="284" width="123.52" height="15" fill="#09726e"/>
+<text x="440" y="296">1538.03 [1462.41, 1732.42] n=10</text>
+<text x="10" y="325">64000-512-warm-c8</text>
+<rect x="222" y="313" width="194.52" height="15" fill="#09726e"/>
+<text x="440" y="325">2422.01 [2373.54, 2490.24] n=10</text>
+<text x="10" y="354">8000-2048-cold-c1</text>
+<rect x="222" y="342" width="43.86" height="15" fill="#09726e"/>
+<text x="440" y="354">546.10 [504.95, 581.47] n=10</text>
+<text x="10" y="383">8000-256-cold-c1</text>
+<rect x="222" y="371" width="41.89" height="15" fill="#09726e"/>
+<text x="440" y="383">521.59 [465.80, 688.14] n=10</text>
+</g></svg>
