@@ -1,4 +1,7 @@
+<!-- register: benchmark study | reader: inference engineer | consumed: assess profiling and replay on one engine -->
 # Warm prefixes left 128 uncached tokens and scheduled 256 on four B200s
+
+**Measured on 1214** · [1214 benchmark report](1214/README.md)
 
 **Keep bounded replay enabled on this 1214 engine.** Eight warm Nsight Systems traces showed 256 scheduled prefill tokens for 128 uncached tokens. In the [separate benchmark](#disabling-bounded-replay-missed-every-target), disabling replay missed every performance target. Control drift made the result inconclusive.
 

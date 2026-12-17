@@ -1,6 +1,7 @@
+<!-- register: benchmark study | reader: inference engineer | consumed: evaluate Engram placement on one engine -->
 # Keep Engram CPU offload enabled on 1214
 
-A [separate sliding-window replay experiment](profile-1214.md) kept CPU offload enabled and excluded all interrupted comparisons.
+**Measured on 1214** · [1214 benchmark report](1214/README.md)
 
 Moving Engram to GPU memory reduced reported key/value cache capacity by 73.7%, from 38.34 million to 10.09 million tokens. The speed comparison was **inconclusive**. On one engine at 64K input and 2,048 output, single-stream median cold decode was 10.21% higher than the opening control and 8.22% higher than the closing control. Median paired changes were +0.43% and −2.18%. The target required 10% against each.
 
@@ -22,6 +23,8 @@ Each row shows medians over ten bursts, one stream unless indicated. K means 1,0
 
 ![Median first text, decode, throughput and cache capacity for all three settings. GPU residency reduced cache capacity sharply.](../results/1214-single-stream/engram.svg)
 
+A [separate sliding-window replay experiment](profile-1214.md) kept CPU offload enabled and excluded all interrupted comparisons.
+
 ## Control drift exceeded the limit
 
 A candidate needed the same gain against both controls, either 10% higher cold 64K decode or output rate, 15% lower cold 64K first text, or 10% lower warm 192K first text. Other primary losses could reach 5%, concurrent throughput losses 10%. None exceeded those loss limits. Warm 192K first text fell 9.46% between controls, exceeding the 5% drift limit. [Decision and paired changes](../results/1214-single-stream/core/comparison.json)
@@ -30,4 +33,4 @@ Each setting has 320 timed requests in 120 bursts plus three checks. The checks 
 
 In each long package, count `rows.json` entries with `first_line_ok: true` to reproduce the `retrieved` total in `summary.json`. All ten passed per setting. The shared recorder sets the row field `retrieved` to zero for every fixed-length request. It uses that field only for the separate qualification checks. The long verifier scores the first line independently.
 
-Keyed tool checks failed before closing-control timing and after service restoration. Fresh sessions passed. The cause is unknown. No scored block was repeated. Offline checks verify recorded timing and outcomes. Verifying retrieval content, tools and feature checks independently requires inference or the original private evidence. [Reproduction guide](launching-1214.md)
+Keyed tool checks failed before closing-control timing and after service restoration. The checks passed in fresh sessions, and the cause of the earlier failures remains unknown. No scored block was repeated. Offline checks verify recorded timing and outcomes. Verifying retrieval content, tools and feature checks independently requires inference or the original private evidence. [Reproduction guide](launching-1214.md)
