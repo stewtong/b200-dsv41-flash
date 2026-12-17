@@ -93,6 +93,8 @@ Each export contains a schema and run identity, a sanitized timing table, summar
 
 Download [the checkpoint](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214/tree/1589ebaad349c28fa53ee02584ff0b48c1728522) under its access terms. Verify the pinned image digest and checkpoint files. Select four available B200s, their host CPUs, an idle loopback port 31001 and separate local directories for weights and the writable cache. Check host RAM, disk, GPU memory, driver, CUDA and container support. This example prints a command for review.
 
+The launch examples use `--cpus 8-79` as a placeholder. Choose a CPU list that matches the GPU topology on your host. The [Nsight Systems experiment](profile-1214.md) used `--cpus 8-79,88-159` with GPUs `4,5,6,7`.
+
 ```sh
 python3 -B reproduce/launch_1214.py --weights /example/weights --cache /example/cache \
   --devices 4,5,6,7 --cpus 8-79

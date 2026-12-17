@@ -1,5 +1,8 @@
 <!-- register: engineering notes | reader: benchmark reproducer | consumed: setup and result interpretation -->
-# Reproduce with bounded ownership and explicit evidence
+<a name="reproduce-with-bounded-ownership-and-explicit-evidence"></a>
+# Reproducing the 1017 fixed-layout benchmarks
+
+These prerequisites apply to the [1017 four-layout comparison](comparison-contract.md). For 1214, [verify archived results offline](1214/README.md#verify-the-report-offline) or [prepare an isolated engine](launching-1214.md#inspect-the-baseline-launch-without-starting-anything).
 
 Run fixtures and new measurements into fresh directories outside the checkout. The launcher uses one owner for the node, records exact process and container identities, and keeps a safety collector active through teardown. A timed-out cleanup needs separate fresh evidence of process death and idle GPUs before another launch.
 
@@ -11,7 +14,7 @@ Qualification fixtures, finite performance bursts, executable task checks and su
 
 ## Live node execution requires operator assembly
 
-The commands in the README exercise fixtures and exported results. This release does not provide an end-to-end fresh-node deployment command, a deployment configuration example or a source-archive builder. The fixed-block measured path is the Python API `node_fixed_block.run(config)`; it requires prepared inputs and qualification records. The plan CLI does not dispatch a completed fixed comparison.
+The commands in the README exercise fixtures and exported results. The 1017 fixed-layout harness does not provide an end-to-end fresh-node deployment command, a deployment configuration example or a source-archive builder. The fixed-block measured path is the Python API `node_fixed_block.run(config)`; it requires prepared inputs and qualification records. The plan CLI does not dispatch a completed fixed comparison.
 
 Before calling that API, an operator must assemble and hash a source toolkit with a root `MANIFEST.json` accepted by `toolkit_integrity.verify`, stage and qualify the pinned model, image and router, prepare tokenizer-bound inputs and registered profiles, and bind their receipts to the operational manifest. The toolkit manifest maps every included relative file path to its SHA-256; the verifier rejects unlisted files and symlinks. The public checkout alone does not supply the historical qualification receipts or this deployed toolkit manifest.
 
