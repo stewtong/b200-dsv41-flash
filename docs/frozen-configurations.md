@@ -1,7 +1,10 @@
 <!-- register: reproducibility guide | reader: inference benchmark reproducer | consumed: configuration verification -->
-# Frozen configurations for the four-layout comparison
+<a name="frozen-configurations-for-the-four-layout-comparison"></a>
+# DeepSeek V4.1 Flash 1017 configurations for four layouts
 
-The [profile records](../configs/frozen-profiles/) preserve the exact four registered configurations and their qualification fingerprints. Their image, checkpoint and tokenizer pins apply to the current 336-cell comparison. Accepted scored coverage is reported separately from these qualified configuration records.
+These profiles use 1017 with speculative decoding disabled. For 1214 with five draft tokens, use the [1214 launch guide](launching-1214.md#inspect-the-baseline-launch-without-starting-anything).
+
+The [profile records](../configs/frozen-profiles/) preserve the exact four registered configurations and their qualification fingerprints. Their image, checkpoint and tokenizer pins apply to the [336-cell comparison](comparison-contract.md). Accepted scored coverage is reported separately from these qualified configuration records.
 
 | Layout | Engines | Attention per engine | Expert parallelism per engine | Configured `max_num_seqs` | Attention backend | KV format |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -1,5 +1,6 @@
 <!-- register: benchmark study | reader: inference engineer | consumed: assess profiling and replay on one engine -->
-# Warm prefixes left 128 uncached tokens and scheduled 256 on four B200s
+<a name="warm-prefixes-left-128-uncached-tokens-and-scheduled-256-on-four-b200s"></a>
+# Profiling DeepSeek V4.1 Flash 1214 with Nsight Systems on B200
 
 **Measured on 1214** · [1214 benchmark report](1214/README.md)
 
@@ -105,6 +106,8 @@ diff -ru docs/replay-1214 "$work/report"
 ## Reproduce the engine change on authorized hardware
 
 Follow the [baseline instructions](launching-1214.md#inspect-the-baseline-launch-without-starting-anything) to obtain the pinned weights and image and qualify a separate test engine. Check the driver, CUDA, topology, free host memory, GPUs, disk space and loopback port before starting. The recorder expects GPUs 4 through 7 on an eight-GPU host. We did not test a standalone four-GPU host. This command only prints a candidate launch. Use exact mount directories for the weights and writable cache.
+
+The example CPU list `0-23` is a placeholder. The measured engine used `8-79,88-159` with GPUs `4,5,6,7`. Set `--cpus` for the CPUs local to your selected GPUs and record the actual affinity.
 
 ```sh
 python3 -B reproduce/render_replay1214.py \

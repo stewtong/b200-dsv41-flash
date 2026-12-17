@@ -1,5 +1,6 @@
 <!-- register: historical benchmark index | reader: inference engineer | consumed: compare experiments and check measurements -->
-# DeepSeek V4.1 Flash 1017 on eight NVIDIA B200 GPUs
+<a name="deepseek-v41-flash-1017-on-eight-nvidia-b200-gpus"></a>
+# DeepSeek V4.1 Flash 1017 benchmarks on eight NVIDIA B200 GPUs
 
 **Inherited from 1017.** The [1214 deployment](../1214/README.md) kept two replicas with four-way tensor parallelism (`2xtp4`) and static DSpark speculative decoding with five draft tokens (K5). On [1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017), K5 met the latency target at loads where a second TP4 engine without speculation (NoSpec) missed it. The [paired 1017 and 1214 comparison](../paired-k5-1214.md) used K5 on both releases. The NoSpec comparison, layout rankings and load limits below apply only to 1017.
 
@@ -14,13 +15,15 @@
 | [Layout comparison](../../results/fixed-comparison/README.md) | NoSpec with four layouts, 9 input lengths × 8 request counts cold and 4 lengths × 3 counts with a warm prefix | 336 combinations (288 cold, 48 warm), 1,008 repetitions, 29,508 requests | [SHA256SUMS](../../results/fixed-comparison/SHA256SUMS) |
 | [1M-input supplement](../../results/context-1m-output2048/report.md) | 1M input with 2,048 output tokens, up from 512 at 1M in the layout comparison | 44 combinations, 132 repetitions, 3,552 requests | [SHA256SUMS](../../results/context-1m-output2048/SHA256SUMS) |
 
-The [offline verification commands](../../README.md#verify-the-published-results) check the sanitized tables and file hashes. [vLLM issue 46910](https://github.com/vllm-project/vllm/issues/46910) tracks DSpark integration.
+The [offline verification commands](../1214/README.md#verify-the-report-offline) check the sanitized tables and file hashes for all six studies. [vLLM issue 46910](https://github.com/vllm-project/vllm/issues/46910) tracks DSpark integration.
 
 ## Findings for 1017
 
 ### Two TP4 replicas met the latency target with thinking on
 
 In the [capacity study](../../results/capacity-at-latency-target/report.md#capacity-of-2xtp4-k5), both K5 replicas passed every run through 0.544 W1 or 0.267 W2 conversations/s per node. W1 has eight turns with prompts of 49K to 116K tokens per turn. W2 has four turns of 243K to 445K tokens. K means 1,000 tokens.
+
+The node rate adds the two replica rates. For example, [each replica received 98 conversations in 360 seconds](../../results/capacity-at-latency-target/tables/arms.csv) on the same W1 schedule. That gives 0.272 conversations/s per replica and 0.544 per node.
 
 Each replica had to meet a completion p95 of 30 s and a first-output p95 of 10 s and finish all work within the 120-second drain. First output measures dispatch to the first nonempty streamed chunk. Completion p95 includes every scheduled measured turn, counting unfinished turns as infinitely late. The node p95 pools both replicas, so a node value below 30 s can still mask a failing replica.
 
@@ -67,9 +70,9 @@ The `dep8` prefix cache served 59% to 68% of W1 prompt tokens against 85.4% on `
 
 ### Layouts in cold and warm bursts
 
-With speculation disabled, `2xtp4` generated 1.43 to 1.58 times the next-best layout's output rate for one cold request at each input length from 8K to 512K (258 against 153 to 163 tokens/s at 8K). Data- and expert-parallel (DEP) layouts led at higher concurrency. Burst output rate divides valid output tokens by the time from first dispatch to last completion of requests sent together.
+With speculation disabled, `2xtp4` generated 1.43 to 1.58 times the next-best layout's output rate for one cold request at each input length from 8K to 512K (258 against 153 to 163 tokens/s per node at 8K). Data- and expert-parallel (DEP) layouts led at higher concurrency. The layout comparison and [1M supplement](../../results/context-1m-output2048/report.md) report burst rates for the whole eight-GPU node. Each rate divides valid output tokens by the time from first dispatch to last completion of requests sent together.
 
-| Input tokens | Highest tested request count where `2xtp4` led | Output tokens/s at 128 outstanding requests, `2xtp4` / DEP layouts |
+| Input tokens | Highest tested request count where `2xtp4` led | Output tokens/s per node at 128 outstanding requests, `2xtp4` / DEP layouts |
 | ---: | ---: | --- |
 | 8,000 | 32 | 6,866 / 8,443 to 9,460 |
 | 64,000 | 8 (repetition ranges overlap with `4xdep2`) | 2,571 / 5,948 to 6,530 |
@@ -78,18 +81,23 @@ With speculation disabled, `2xtp4` generated 1.43 to 1.58 times the next-best la
 
 The [layout comparison](../../results/fixed-comparison/README.md) tested 1 to 128 requests in powers of two. Cold requests used cache-busted prompts and generated 2,048 output tokens, except 512 at 1M input. Values are medians of three repetitions. The [chart report](../../results/fixed-comparison/report/README.md) shades the range across repetitions.
 
-![Cold burst output tokens per second by layout, input length and outstanding requests. DEP layouts led at 128 requests from 8K to 512K input.](../../results/fixed-comparison/report/cold-burst-rate.png)
+![Cold burst output tokens per second per node by layout, input length and outstanding requests. DEP layouts led at 128 requests from 8K to 512K input.](../../results/fixed-comparison/report/cold-burst-rate.png)
 
-With 32 outstanding 128K-input requests, first output on `2xtp4` took 19.2 s against 4.6 to 4.7 s on the DEP layouts (median of three per-repetition medians). Reusing a cached prefix changed the ranking. At 32 outstanding requests and 128K to 512K input, `2xtp4` had the highest warm output throughput (3,385 to 4,167 tokens/s across layouts) and the slowest first output (about 0.9 to 1.4 s against 0.26 to 0.52 s).
+With 32 outstanding 128K-input requests, first output on `2xtp4` took 19.2 s against 4.6 to 4.7 s on the DEP layouts (median of three per-repetition medians). Reusing a cached prefix changed the ranking. At 32 outstanding requests and 128K to 512K input, `2xtp4` had the highest warm output throughput (3,385 to 4,167 tokens/s per node across layouts) and the slowest first output (about 0.9 to 1.4 s against 0.26 to 0.52 s).
 
-### K5 validation with thinking off
+<a name="k5-validation-with-thinking-off"></a>
+### K5 validation on Fast and mixed traffic
+
+Fast disables thinking. Think enables it. The [higher mixed load](../../results/finalist-validation/report.md#fixed-offered-traffic-constrains-completed-task-throughput) combined four Fast and two Think requests per second. A separate Fast-only control used four requests per second.
+
+In each of the two 60-second windows at that rate, a correct answer counted toward the one-second result only if it finished within one second of dispatch and before the window closed.
 
 | Measurement on `2xtp4` | K5 / NoSpec |
 | --- | --- |
 | Output-token throughput with 2,048 fixed output tokens, three paired repetitions | 1.73× and 1.83× at 8K input with 1 and 8 requests, respectively, and 1.83× and 1.34× at 64K |
 | Output-token throughput for natural-stop answers at about 8K input and 8 concurrent requests | 2.10× median, range 1.35 to 7.23× across five prompt blocks |
-| Correct answers completed within one second at 6 offered requests/s in open-loop load | 1.087× and 1.092× (262 against 241 and 240) |
-| Selected quality panel, 200 tasks × 2 seeds | 71.25% K5 against 71.5% NoSpec, paired interval −2.75 to +2.00 percentage points |
+| [Correct answers within one second](../../results/finalist-validation/report.md#a-latency-limit-exposes-a-useful-work-benefit) at six requests/s, mixed Fast and Think | 1.087× and 1.092× (262 against 241 in the first window, 262 against 240 in the second) |
+| Selected Fast quality panel, 200 tasks × 2 seeds | 71.25% K5 against 71.5% NoSpec, paired interval −2.75 to +2.00 percentage points |
 
 Natural-stop answers were short (3 to 16 tokens per single request), so prefill and cache history weigh heavily in those ratios. The [validation report](../../results/finalist-validation/report.md) gives limits and repetitions, including an inconclusive first-output check at 64K. The five prompt blocks shared one engine history. Short load windows covered ten repeated questions. The selected panel tested only `2xtp4` and did not test whether K5 and NoSpec sample from the same distribution.
 

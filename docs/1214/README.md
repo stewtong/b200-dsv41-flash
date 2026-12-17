@@ -1,7 +1,10 @@
 <!-- register: technical report | reader: inference engineer | consumed: select a B200 workload and reproduce recorded results -->
-# DeepSeek V4.1 Flash 1214 on eight B200s
+<a name="deepseek-v41-flash-1214-on-eight-b200s"></a>
+# DeepSeek V4.1 Flash 1214 benchmarks on eight NVIDIA B200 GPUs
 
-Use the [pinned launch](../launching-1214.md#inspect-the-baseline-launch-without-starting-anything) for a four-GPU engine. The measured deployment ran two such engines on one eight-GPU host. For a latency-sensitive client, weigh the slower warm first response against the gain at eight concurrent requests. [Verify the report offline](#verify-the-report-offline).
+At eight concurrent cold requests, 1214 delivered higher throughput and earlier first text than 1017. On a single engine with warm prompts, first text arrived later. The deployment used two four-GPU engines on one node.
+
+[Verify the report offline](#verify-the-report-offline) · [Inspect the pinned launch](../launching-1214.md#inspect-the-baseline-launch-without-starting-anything)
 
 **Inherited from 1017.** The [capacity study](../../results/capacity-at-latency-target/report.md) informed four-way tensor parallelism (TP4) and static DSpark with five draft tokens (K5). K5 met the latency target at loads where decoding without speculation missed it. See the [six earlier studies](../1017/README.md) for the layout comparisons. These studies do not rank layouts or scheduler settings on 1214. They also leave the gain from K5 over decoding without speculation unmeasured on 1214.
 
@@ -9,7 +12,9 @@ Use the [pinned launch](../launching-1214.md#inspect-the-baseline-launch-without
 
 ## The 1214 deployment delivered more output at eight concurrent requests
 
-**Paired 1017 and 1214 comparison.** For cold Fast bursts on two TP4 engines, 1214 delivered **28.1% more output tokens/s** at eight concurrent requests. At one request the direction varied across repeats. Each request used 64,000 input tokens and generated exactly 2,048. Both the model and vLLM changed. We cannot isolate a weights effect.
+**[Paired 1017 and 1214 comparison](../paired-k5-1214.md).** For cold Fast bursts on two TP4 engines, 1214 delivered **28.1% more output tokens/s** at eight concurrent requests. At one request the direction varied across repeats. Each request used 64,000 input tokens and generated exactly 2,048. Both the model and vLLM changed. We cannot isolate a weights effect.
+
+At eight requests, median time to first visible text fell from 2.000 to 1.483 seconds and median completion time fell from 11.146 to 8.012 seconds. These are medians of three burst medians. The warm comparison below used a different workload.
 
 ![At width eight, all six 1214 bursts across the opening and restored runs outpaced the three 1017 bursts. At width one the ranges overlap.](figures/throughput.svg)
 
@@ -32,7 +37,7 @@ Across [120 groups](../../results/1214-paired-k5/coverage.csv), 27,933 of 27,934
 | Separate workloads | 1017 | 1214 |
 |---|---:|---:|
 | [Warm first text](../../results/1214-paired-k5/medians.csv), range of four case medians | 378 to 445 ms | 400 to 479 ms |
-| [Think windows](../../results/1214-paired-k5/capacity.csv) passing on both engines | 10/14 | 13/14 |
+| [Think windows](../../results/1214-paired-k5/capacity.csv) passing on both replicas of each deployment | 10/14 | 13/14 |
 | [Repetition flags](../../results/1214-paired-k5/counts.json) per 12,872 scheduled Think turns | 622 (4.83%) | 1,003 (7.79%) |
 | Visible / reasoning only | 447 / 175 | 640 / 363 |
 | Length stops / also flagged | 711 / 188 | 1,119 / 310 |
@@ -107,7 +112,7 @@ The 30 supplemental retrievals stayed outside the score. Their timings describe 
 
 ## Verify the report offline
 
-From the repository root, use Python 3.13 and an empty temporary directory. This checks all ten packages, including six historical studies and compares the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
+From the repository root, use Python 3.13 and an empty temporary directory. The commands check all ten packages, including six historical studies, and compare the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
 
 ```sh
 set -eu
