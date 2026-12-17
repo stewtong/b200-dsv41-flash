@@ -7,7 +7,7 @@ Use the [pinned launch](../launching-1214.md#inspect-the-baseline-launch-without
 
 **Measured on 1214.** Each [engine](../../configs/1214/baseline.json) used vLLM 0.35.0, K5, FP8 key/value (KV) cache, CPU Engram offload, prefix caching and bounded replay. Chunked prefill had an 8,192-token batch budget. The limit of 1,048,576 tokens includes input and output. The single-engine tests used four GPUs on the same eight-GPU host. Performance on a standalone four-GPU host remains unknown.
 
-## Eight concurrent requests favored 1214
+## The 1214 deployment delivered more output at eight concurrent requests
 
 **Paired 1017 and 1214 comparison.** For cold Fast bursts on two TP4 engines, 1214 delivered **28.1% more output tokens/s** at eight concurrent requests. At one request the direction varied across repeats. Each request used 64,000 input tokens and generated exactly 2,048. Both the model and vLLM changed. We cannot isolate a weights effect.
 
@@ -37,13 +37,15 @@ Across [120 groups](../../results/1214-paired-k5/coverage.csv), 27,933 of 27,934
 | Visible / reasoning only | 447 / 175 | 640 / 363 |
 | Length stops / also flagged | 711 / 188 | 1,119 / 310 |
 
-The 14 windows covered ten load settings. Each engine had to meet p95 limits of 10 seconds to first output including reasoning and 30 seconds to completion, finish all turns and drain within 120 seconds without an overload stop. Order 42 had a usage mismatch. Its failed 1214 stream returned HTTP 200 and remains in the denominator. These windows cannot locate a capacity ceiling. The [flag rule](../paired-k5-1214.md#separate-think-replay-windows-measured-latency-and-repetition) can catch repeated code. A flag does not establish a client failure or incorrect answer.
+The 14 windows covered ten load settings. Each engine had to meet p95 limits of 10 seconds to first output including reasoning and 30 seconds to completion, finish all turns and drain within 120 seconds without an overload stop. One 1214 stream failed despite HTTP 200. We counted the window as a failure and kept the turn in the denominator. The paired run (order 42) also recorded a usage mismatch. These windows cannot locate a capacity ceiling. The [flag rule](../paired-k5-1214.md#separate-think-replay-windows-measured-latency-and-repetition) can catch repeated code. We treat the increase as a reason to check task quality separately. These results cannot tell us whether a coding agent solved the task or repeated unnecessary work. The separate fixed-length bursts measured tokens delivered without grading the answers.
 
-## One engine spent more time on long cold prompts
+## First text arrived sooner in the warm 512K trials
 
-**Measured on 1214.** For a single 512K input and 512 output tokens, the opening median time to first visible text was 4.94 seconds cold and 123 ms warm. A warm request followed a separate prefix prime. These synthetic token-ID completions use different prompts and timing from the interactive Chat cases above.
+**Measured on 1214.** For a single 512K input and 512 output tokens, the opening median time to first visible text was 4.94 seconds cold and 123 ms warm. The cold and warm trials used different prompts. The 123 ms excludes the request that primed the prefix cache. These synthetic token-ID completions use different prompts and timing from the interactive Chat cases above.
 
-![A0 and A1 medians for first text, decode and end-to-end rate. Median warm first text stays below 125 ms through 512K in these controls.](figures/latency.svg)
+Each pair below shows the median of ten single-request bursts on one 1214 engine. The first value is the original CPU-offload baseline (A0). The second is the restored baseline (A1) after a test with Engram on the GPU. Both runs used 1214. K means 1,000.
+
+![Opening and restored medians for first text, decode and end-to-end rate. Median warm first text stays below 125 ms through 512K in these controls.](figures/latency.svg)
 
 | Cache and input / output tokens | First text, ms | Decode, tokens/s | End to end, tokens/s |
 |---|---:|---:|---:|
@@ -57,13 +59,13 @@ The 14 windows covered ten load settings. Each engine had to meet p95 limits of 
 | Warm 192K / 512 | 64.3 / 58.2 | 595.4 / 580.4 | 554.2 / 545.7 |
 | Warm 512K / 512 | 122.8 / 116.9 | 957.2 / 798.5 | 778.4 / 673.0 |
 
-Each pair shows the opening and restored CPU-offload medians (A0 / A1) from the Engram experiment. Each used ten single-request bursts on one TP4 engine. K means 1,000. First text starts at dispatch. Decode divides output tokens minus one by time between first and last text. End-to-end rate divides all output by time from dispatch to the terminal event. At 512K warm, decode fell 16.6% between controls. Compare individual workloads and keep the two controls separate.
+Time to first text runs from dispatch to the first visible content. Decode divides output tokens minus one by time between first and last text. End-to-end rate divides all output by time from dispatch to the terminal event. At 512K warm, decode fell 16.6% between controls. Compare individual workloads and keep the two controls separate.
 
 [Chart data and ranges](figures/latency.csv) · [All arms](../../results/1214-single-stream/ranges.csv) · [Opening trials](../../results/1214-single-stream/core/A0/trials.csv) · [Restored trials](../../results/1214-single-stream/core/A1/trials.csv)
 
 ### GPU-resident Engram left less room for KV cache
 
-**Measured on 1214.** Keep CPU offload. Moving Engram to GPU memory reduced reported KV capacity by 73.7%. Cold 64K decode improved 10.21% over A0 and 8.22% over A1, short of the required 10% against both. Warm 192K first text drifted 9.46% between controls, beyond the 5% limit. The speed comparison was inconclusive.
+**Measured on 1214.** Keep CPU offload. Moving Engram to GPU memory reduced reported KV capacity by 73.7%. With Engram on the GPU (E1), cold 64K decode improved 10.21% over the opening baseline and 8.22% over the restored baseline. The target required 10% against both. Warm 192K first text drifted 9.46% between controls, beyond the 5% limit. The speed comparison was inconclusive.
 
 ![GPU residency reduced the reported cache from 38.34 million tokens to 10.09 million.](../../results/1214-single-stream/engram.svg)
 
@@ -91,7 +93,7 @@ Absolute drift across the [eight scored control metrics](../../results/1214-prof
 
 ### The separate replay experiment missed all targets
 
-**Measured on 1214.** Keep bounded replay. The unprofiled W9 comparison used its own controls. With replay disabled (W1), warm 192K first text needed to improve by 10% over both. Five of eight metrics crossed a loss limit against at least one control. Warm first text drifted 8.34% between controls against a 5% limit, making the comparison **inconclusive**.
+**Measured on 1214.** Keep bounded replay. In a separate experiment without profiling (W9), we measured the same 1214 engine with replay enabled (A0), disabled (W1) and restored (A1). Disabling replay needed to cut warm 192K time to first text by 10% against both baselines. Five of eight metrics crossed a loss limit against at least one control. Warm first text drifted 8.34% between controls against a 5% limit, making the comparison **inconclusive**.
 
 ![Cold first text took longer with bounded replay disabled. The warm controls drifted too far to establish a causal change.](../replay-1214/prefix-replay.svg)
 

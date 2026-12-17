@@ -1,7 +1,7 @@
 <!-- register: historical benchmark index | reader: inference engineer | consumed: compare experiments and check measurements -->
 # DeepSeek V4.1 Flash 1017 on eight NVIDIA B200 GPUs
 
-**Inherited from 1017.** The [1214 deployment](../1214/README.md) kept two replicas with four-way tensor parallelism (`2xtp4`) and static DSpark speculative decoding with five draft tokens (K5). On [1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017), K5 met the latency target at loads where the same engine without speculation (NoSpec) missed it. The [paired 1017 and 1214 comparison](../paired-k5-1214.md) used K5 on both releases. The NoSpec comparison, layout rankings and load limits below apply only to 1017.
+**Inherited from 1017.** The [1214 deployment](../1214/README.md) kept two replicas with four-way tensor parallelism (`2xtp4`) and static DSpark speculative decoding with five draft tokens (K5). On [1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017), K5 met the latency target at loads where a second TP4 engine without speculation (NoSpec) missed it. The [paired 1017 and 1214 comparison](../paired-k5-1214.md) used K5 on both releases. The NoSpec comparison, layout rankings and load limits below apply only to 1017.
 
 ## Studies
 
@@ -34,7 +34,9 @@ Each replica had to meet a completion p95 of 30 s and a first-output p95 of 10 s
 
 In [side-by-side runs on identical streams](../../results/capacity-at-latency-target/report.md#k5-against-nospec), NoSpec missed the target at 0.175 W1 and 0.081 W2 conversations/s per four-GPU engine (0.350 and 0.161 per node). Completion p95 ranged from 48.9 to 55.7 s on NoSpec and 16.9 to 20.8 s on K5. The study did not locate NoSpec's limit.
 
-A [separate paired capture](../../results/capacity-at-latency-target/tables/k5-nospec-paired.csv) also ran above NoSpec's limit. Over 502 matched W1 turns and 184 W2 turns, the geometric mean of K5 completion time divided by NoSpec completion time was 0.38 on W1 and 0.47 on W2. The 95% bootstrap intervals over conversations within each draw were 0.35 to 0.40 and 0.40 to 0.55. K5's per-turn decode rate was 2.5 to 2.6 times NoSpec's. NoSpec queueing and different output lengths affected the comparison. The published data cannot quantify the effect of larger running batches on NoSpec.
+In a [separate paired capture](../../results/capacity-at-latency-target/tables/k5-nospec-paired.csv) of eight-turn conversations (W1), K5 finished 503 of 504 scheduled turns within 30 seconds. Without speculation, 392 of 504 finished on time. The engine without speculation was overloaded, so the deadline counts include queueing. The [timing comparison](../../results/capacity-at-latency-target/report.md#k5-against-nospec) below uses only turns with timings on both engines.
+
+Over 502 matched W1 turns and 184 W2 turns, the geometric mean of K5 completion time divided by NoSpec completion time was 0.38 on W1 and 0.47 on W2. The 95% bootstrap intervals over conversations within each draw were 0.35 to 0.40 and 0.40 to 0.55. K5's per-turn decode rate was 2.5 to 2.6 times NoSpec's. NoSpec queueing and different output lengths affected the comparison. The published data cannot quantify the effect of larger running batches on NoSpec.
 
 ### The two workloads reached similar total prompt loads
 

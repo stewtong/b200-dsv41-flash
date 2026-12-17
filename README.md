@@ -1,7 +1,7 @@
 <!-- register: repository guide | reader: inference engineer | consumed: choose a B200 configuration and verify its measurements -->
 # DeepSeek V4.1 Flash 1214 and 1017 on eight NVIDIA B200 GPUs
 
-For 1214 on one eight-B200 host, use two replicas with four-way tensor parallelism (TP4) and vLLM 0.35.0. The [tested configuration](configs/1214/baseline.json) uses static DSpark speculative decoding with five draft tokens (K5), CPU Engram offload, FP8 key/value (KV) cache, prefix caching and bounded replay. Each engine uses chunked prefill with an 8,192-token batch budget. Input and output together can total 1,048,576 tokens per request.
+We ran DeepSeek V4.1 Flash 1214 on one eight-B200 host for long-context coding agents. Each of the two replicas ran vLLM 0.35.0 across four GPUs using tensor parallelism (TP4). The [tested configuration](configs/1214/baseline.json) uses static DSpark speculative decoding with five draft tokens (K5), CPU Engram offload, FP8 key/value (KV) cache, prefix caching and bounded replay. Each engine uses chunked prefill with an 8,192-token batch budget. We set the combined input and output limit to 1,048,576 tokens per request.
 
 [1214 benchmark report](docs/1214/README.md) · [Pinned launch guide](docs/launching-1214.md#inspect-the-baseline-launch-without-starting-anything) · [Verify offline without GPUs](docs/1214/README.md#verify-the-report-offline) · [1017 studies](docs/1017/README.md)
 
@@ -16,13 +16,15 @@ For 1214 on one eight-B200 host, use two replicas with four-way tensor paralleli
 
 The table shows medians over [three bursts](results/1214-paired-k5/fixed.csv). Each burst rate divides all output tokens by the time from first dispatch to last completion. The change compares the first 1214 run with 1017 before rounding. The restored run checks drift.
 
-In [four warm cases](docs/paired-k5-1214.md#four-warm-case-medians-were-22-to-41-ms-slower-on-1214), median time to first visible text rose 22 to 41 ms. [Separate synthetic Think replays](docs/paired-k5-1214.md#separate-think-replay-windows-measured-latency-and-repetition) flagged repetition on 1,003 turns (7.79%) on 1214 and 622 (4.83%) on 1017, out of 12,872 scheduled turns each. One 1214 stream failed and remains in the denominator. These flags do not measure task accuracy.
+In [four warm cases](docs/paired-k5-1214.md#four-warm-case-medians-were-22-to-41-ms-slower-on-1214), median time to first visible text was 22 to 41 ms longer on 1214 than on 1017. [Separate synthetic Think replays](docs/paired-k5-1214.md#separate-think-replay-windows-measured-latency-and-repetition) flagged repetition on 1,003 turns (7.79%) on 1214 and 622 (4.83%) on 1017, out of 12,872 scheduled turns each. One 1214 stream failed and remains in the denominator. The detector can flag repeated code as well as loops. Use the throughput result to estimate burst performance only. Whether the extra flags predict more failed coding tasks remains open.
 
-**Measured on 1214.** Keep CPU offload and bounded replay enabled. [GPU-resident Engram](docs/single-stream-tuning.md) reduced reported KV capacity by 73.7%. [Disabling bounded replay](docs/profile-1214.md#disabling-bounded-replay-missed-every-target) missed every performance target. Control drift made both speed comparisons inconclusive. Each test used one four-GPU engine on an eight-GPU host. Standalone four-GPU performance remains unmeasured.
+**Single-engine tuning on 1214.** Keep CPU offload and bounded replay enabled. [GPU-resident Engram](docs/single-stream-tuning.md) reduced reported KV capacity by 73.7%. [Disabling bounded replay](docs/profile-1214.md#disabling-bounded-replay-missed-every-target) missed every performance target. In each tuning experiment the baseline changed too much between runs to draw a firm conclusion about speed. These experiments used one four-GPU engine on the eight-GPU host. The 28.1% result above comes from a separate comparison of two complete deployments. Performance on a standalone four-GPU host remains unmeasured.
 
 ## Earlier 1017 studies
 
-**Inherited from 1017.** The [1017 capacity study](results/capacity-at-latency-target/report.md) informed the TP4 and K5 choices. The [six studies](docs/1017/README.md#studies) cover latency targets, multi-turn load, K5 validation, tuning, layout comparisons and million-token inputs. K5 versus no speculation, relative layout performance and maximum sustained capacity remain unmeasured on 1214.
+**Inherited from 1017.** In a [paired load test on 1017](results/capacity-at-latency-target/report.md#k5-against-nospec), DSpark with five draft tokens finished **503 of 504 scheduled turns within 30 seconds**, compared with **392 of 504** without speculation. The engine without speculation was overloaded, so the comparison includes queueing time. We carried the two-replica layout and five-token setting into 1214.
+
+The [six studies](docs/1017/README.md#studies) cover latency targets, multi-turn load, K5 validation, tuning, layout comparisons and million-token inputs. K5 versus no speculation, relative layout performance and maximum sustained capacity remain unmeasured on 1214.
 
 ## Verify the published results
 
