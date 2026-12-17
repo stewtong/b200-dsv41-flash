@@ -1,4 +1,7 @@
+<!-- register: benchmark study | reader: inference engineer | consumed: compare matched deployments -->
 # Median aggregate output rate was 28.1% higher on 1214 at eight concurrent requests
+
+**Paired 1017 and 1214 comparison** · [1214 benchmark report](1214/README.md) · [1017 studies](1017/README.md)
 
 On one eight-B200 node, routed Fast bursts delivered a median **1,823 output tokens/s on 1214 versus 1,423 on 1017** for eight concurrent requests with 64,000 input and 2,048 fixed output tokens each. At one request the repeats disagreed. These fixed-length bursts did not grade repetition.
 

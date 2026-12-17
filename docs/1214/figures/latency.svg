@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 630" role="img" aria-labelledby="title detail">
+<title id="title">One request on one 1214 engine with CPU offload</title>
+<desc id="detail">Ten bursts per setting. Top bar shows A0, bottom bar shows A1 after restoration.</desc>
+<rect width="100%" height="100%" fill="#f7f9fc"/>
+<g fill="#152d45" font-family="Arial, sans-serif">
+<text x="26" y="39" text-anchor="start" font-size="25" font-weight="700">One request on one 1214 engine with CPU offload</text>
+<text x="26" y="69" text-anchor="start" font-size="16" font-weight="400">Ten bursts per setting. Top bar shows A0, bottom bar shows A1 after restoration.</text>
+<text x="26" y="102" text-anchor="start" font-size="16" font-weight="700">Input / output</text>
+<text x="26" y="124" text-anchor="start" font-size="14" font-weight="400">Tokens, K = 1,000</text>
+<text x="195" y="102" text-anchor="start" font-size="17" font-weight="700">First text (ms)</text>
+<text x="195" y="124" text-anchor="start" font-size="14" font-weight="400">0 to 13,000    |    A0 / A1 medians</text>
+<text x="26" y="161" text-anchor="start" font-size="16" font-weight="400">cold  8K / 256</text>
+<text x="195" y="161" text-anchor="start" font-size="16" font-weight="400">74.8 / 73.2</text>
+<rect x="195" y="167" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="167" width="1.25" height="6" fill="#006f68"/>
+<rect x="195" y="176" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="176" width="1.23" height="6" fill="#365997"/>
+<text x="26" y="213" text-anchor="start" font-size="16" font-weight="400">cold  8K / 2,048</text>
+<text x="195" y="213" text-anchor="start" font-size="16" font-weight="400">76.9 / 74.6</text>
+<rect x="195" y="219" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="219" width="1.29" height="6" fill="#006f68"/>
+<rect x="195" y="228" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="228" width="1.25" height="6" fill="#365997"/>
+<text x="26" y="265" text-anchor="start" font-size="16" font-weight="400">cold  64K / 2,048</text>
+<text x="195" y="265" text-anchor="start" font-size="16" font-weight="400">534.3 / 528.6</text>
+<rect x="195" y="271" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="271" width="8.96" height="6" fill="#006f68"/>
+<rect x="195" y="280" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="280" width="8.86" height="6" fill="#365997"/>
+<text x="26" y="317" text-anchor="start" font-size="16" font-weight="400">cold  256K / 2,048</text>
+<text x="195" y="317" text-anchor="start" font-size="16" font-weight="400">2,248.2 / 2,240.0</text>
+<rect x="195" y="323" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="323" width="37.70" height="6" fill="#006f68"/>
+<rect x="195" y="332" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="332" width="37.56" height="6" fill="#365997"/>
+<text x="26" y="369" text-anchor="start" font-size="16" font-weight="400">cold  512K / 512</text>
+<text x="195" y="369" text-anchor="start" font-size="16" font-weight="400">4,942.7 / 4,934.3</text>
+<rect x="195" y="375" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="375" width="82.88" height="6" fill="#006f68"/>
+<rect x="195" y="384" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="384" width="82.74" height="6" fill="#365997"/>
+<text x="26" y="421" text-anchor="start" font-size="16" font-weight="400">cold  1024K / 128</text>
+<text x="195" y="421" text-anchor="start" font-size="16" font-weight="400">12,125.9 / 12,114.6</text>
+<rect x="195" y="427" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="427" width="203.34" height="6" fill="#006f68"/>
+<rect x="195" y="436" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="436" width="203.15" height="6" fill="#365997"/>
+<text x="26" y="490" text-anchor="start" font-size="16" font-weight="400">warm  64K / 512</text>
+<text x="195" y="490" text-anchor="start" font-size="16" font-weight="400">37.2 / 33.1</text>
+<rect x="195" y="496" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="496" width="0.62" height="6" fill="#006f68"/>
+<rect x="195" y="505" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="505" width="0.56" height="6" fill="#365997"/>
+<text x="26" y="542" text-anchor="start" font-size="16" font-weight="400">warm  192K / 512</text>
+<text x="195" y="542" text-anchor="start" font-size="16" font-weight="400">64.3 / 58.2</text>
+<rect x="195" y="548" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="548" width="1.08" height="6" fill="#006f68"/>
+<rect x="195" y="557" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="557" width="0.98" height="6" fill="#365997"/>
+<text x="26" y="594" text-anchor="start" font-size="16" font-weight="400">warm  512K / 512</text>
+<text x="195" y="594" text-anchor="start" font-size="16" font-weight="400">122.8 / 116.9</text>
+<rect x="195" y="600" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="600" width="2.06" height="6" fill="#006f68"/>
+<rect x="195" y="609" width="218" height="6" fill="#dfe6ef"/>
+<rect x="195" y="609" width="1.96" height="6" fill="#365997"/>
+<text x="443" y="102" text-anchor="start" font-size="17" font-weight="700">Decode (tokens/s)</text>
+<text x="443" y="124" text-anchor="start" font-size="14" font-weight="400">0 to 1,100    |    A0 / A1 medians</text>
+<text x="443" y="161" text-anchor="start" font-size="16" font-weight="400">613.2 / 637.2</text>
+<rect x="443" y="167" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="167" width="121.53" height="6" fill="#006f68"/>
+<rect x="443" y="176" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="176" width="126.28" height="6" fill="#365997"/>
+<text x="443" y="213" text-anchor="start" font-size="16" font-weight="400">557.0 / 581.8</text>
+<rect x="443" y="219" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="219" width="110.38" height="6" fill="#006f68"/>
+<rect x="443" y="228" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="228" width="115.31" height="6" fill="#365997"/>
+<text x="443" y="265" text-anchor="start" font-size="16" font-weight="400">573.5 / 584.0</text>
+<rect x="443" y="271" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="271" width="113.65" height="6" fill="#006f68"/>
+<rect x="443" y="280" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="280" width="115.74" height="6" fill="#365997"/>
+<text x="443" y="317" text-anchor="start" font-size="16" font-weight="400">683.4 / 661.7</text>
+<rect x="443" y="323" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="323" width="135.44" height="6" fill="#006f68"/>
+<rect x="443" y="332" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="332" width="131.13" height="6" fill="#365997"/>
+<text x="443" y="369" text-anchor="start" font-size="16" font-weight="400">933.9 / 937.9</text>
+<rect x="443" y="375" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="375" width="185.08" height="6" fill="#006f68"/>
+<rect x="443" y="384" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="384" width="185.87" height="6" fill="#365997"/>
+<text x="443" y="421" text-anchor="start" font-size="16" font-weight="400">526.3 / 509.5</text>
+<rect x="443" y="427" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="427" width="104.31" height="6" fill="#006f68"/>
+<rect x="443" y="436" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="436" width="100.98" height="6" fill="#365997"/>
+<text x="443" y="490" text-anchor="start" font-size="16" font-weight="400">586.3 / 563.7</text>
+<rect x="443" y="496" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="496" width="116.20" height="6" fill="#006f68"/>
+<rect x="443" y="505" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="505" width="111.71" height="6" fill="#365997"/>
+<text x="443" y="542" text-anchor="start" font-size="16" font-weight="400">595.4 / 580.4</text>
+<rect x="443" y="548" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="548" width="118.00" height="6" fill="#006f68"/>
+<rect x="443" y="557" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="557" width="115.02" height="6" fill="#365997"/>
+<text x="443" y="594" text-anchor="start" font-size="16" font-weight="400">957.2 / 798.5</text>
+<rect x="443" y="600" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="600" width="189.70" height="6" fill="#006f68"/>
+<rect x="443" y="609" width="218" height="6" fill="#dfe6ef"/>
+<rect x="443" y="609" width="158.24" height="6" fill="#365997"/>
+<text x="691" y="102" text-anchor="start" font-size="17" font-weight="700">End to end (tokens/s)</text>
+<text x="691" y="124" text-anchor="start" font-size="14" font-weight="400">0 to 900    |    A0 / A1 medians</text>
+<text x="691" y="161" text-anchor="start" font-size="16" font-weight="400">521.6 / 540.5</text>
+<rect x="691" y="167" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="167" width="126.34" height="6" fill="#006f68"/>
+<rect x="691" y="176" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="176" width="130.91" height="6" fill="#365997"/>
+<text x="691" y="213" text-anchor="start" font-size="16" font-weight="400">546.1 / 570.0</text>
+<rect x="691" y="219" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="219" width="132.28" height="6" fill="#006f68"/>
+<rect x="691" y="228" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="228" width="138.07" height="6" fill="#365997"/>
+<text x="691" y="265" text-anchor="start" font-size="16" font-weight="400">499.0 / 507.8</text>
+<rect x="691" y="271" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="271" width="120.86" height="6" fill="#006f68"/>
+<rect x="691" y="280" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="280" width="122.99" height="6" fill="#365997"/>
+<text x="691" y="317" text-anchor="start" font-size="16" font-weight="400">390.6 / 383.7</text>
+<rect x="691" y="323" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="323" width="94.60" height="6" fill="#006f68"/>
+<rect x="691" y="332" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="332" width="92.95" height="6" fill="#365997"/>
+<text x="691" y="369" text-anchor="start" font-size="16" font-weight="400">93.3 / 93.5</text>
+<rect x="691" y="375" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="375" width="22.60" height="6" fill="#006f68"/>
+<rect x="691" y="384" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="384" width="22.64" height="6" fill="#365997"/>
+<text x="691" y="421" text-anchor="start" font-size="16" font-weight="400">10.3 / 10.4</text>
+<rect x="691" y="427" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="427" width="2.51" height="6" fill="#006f68"/>
+<rect x="691" y="436" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="436" width="2.51" height="6" fill="#365997"/>
+<text x="691" y="490" text-anchor="start" font-size="16" font-weight="400">563.4 / 544.7</text>
+<rect x="691" y="496" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="496" width="136.47" height="6" fill="#006f68"/>
+<rect x="691" y="505" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="505" width="131.94" height="6" fill="#365997"/>
+<text x="691" y="542" text-anchor="start" font-size="16" font-weight="400">554.2 / 545.7</text>
+<rect x="691" y="548" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="548" width="134.25" height="6" fill="#006f68"/>
+<rect x="691" y="557" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="557" width="132.17" height="6" fill="#365997"/>
+<text x="691" y="594" text-anchor="start" font-size="16" font-weight="400">778.4 / 673.0</text>
+<rect x="691" y="600" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="600" width="188.55" height="6" fill="#006f68"/>
+<rect x="691" y="609" width="218" height="6" fill="#dfe6ef"/>
+<rect x="691" y="609" width="163.01" height="6" fill="#365997"/>
+<path d="M26 454h888" stroke="#aabacc"/>
+</g>
+</svg>

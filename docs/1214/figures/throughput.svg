@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" role="img" aria-labelledby="title detail">
+<title id="title">Cold Fast bursts on two TP4 engines</title>
+<desc id="detail">64,000 input and 2,048 output tokens per request. Three bursts per row in run order.</desc>
+<rect width="100%" height="100%" fill="#f7f9fc"/>
+<g fill="#152d45" font-family="Arial, sans-serif">
+<text x="26" y="39" text-anchor="start" font-size="25" font-weight="700">Cold Fast bursts on two TP4 engines</text>
+<text x="26" y="69" text-anchor="start" font-size="16" font-weight="400">64,000 input and 2,048 output tokens per request. Three bursts per row in run order.</text>
+<text x="26" y="99" text-anchor="start" font-size="16" font-weight="400">Aggregate output tokens/s from first dispatch to final completion</text>
+<text x="910" y="99" text-anchor="end" font-size="16" font-weight="700">Median  (min to max)</text>
+<text x="26" y="143" text-anchor="start" font-size="19" font-weight="700">1 request   /   Inconclusive</text>
+<path d="M180 157v112" stroke="#c6d0dd"/>
+<text x="180" y="288" text-anchor="middle" font-size="14" font-weight="400">0</text>
+<path d="M305 157v112" stroke="#c6d0dd"/>
+<text x="305" y="288" text-anchor="middle" font-size="14" font-weight="400">500</text>
+<path d="M430 157v112" stroke="#c6d0dd"/>
+<text x="430" y="288" text-anchor="middle" font-size="14" font-weight="400">1000</text>
+<path d="M555 157v112" stroke="#c6d0dd"/>
+<text x="555" y="288" text-anchor="middle" font-size="14" font-weight="400">1500</text>
+<path d="M680 157v112" stroke="#c6d0dd"/>
+<text x="680" y="288" text-anchor="middle" font-size="14" font-weight="400">2000</text>
+<text x="20" y="181" text-anchor="start" font-size="16" font-weight="700">1214  C_before</text>
+<rect x="180" y="168" width="105.18" height="14" fill="#006f68"/>
+<path d="M280.48 165v20m0 -10h55.08m0 -10v20" stroke="#10253b" stroke-width="2"/>
+<text x="910" y="181" text-anchor="end" font-size="16" font-weight="400">420.7  (401.9 to 622.2)</text>
+<text x="20" y="219" text-anchor="start" font-size="16" font-weight="700">1017  A</text>
+<rect x="180" y="206" width="104.39" height="14" fill="#365997"/>
+<path d="M276.24 203v20m0 -10h20.01m0 -10v20" stroke="#10253b" stroke-width="2"/>
+<text x="910" y="219" text-anchor="end" font-size="16" font-weight="400">417.6  (385.0 to 465.0)</text>
+<text x="20" y="257" text-anchor="start" font-size="16" font-weight="700">1214  C_restore</text>
+<rect x="180" y="244" width="112.04" height="14" fill="#006f68"/>
+<path d="M282.58 241v20m0 -10h16.10m0 -10v20" stroke="#10253b" stroke-width="2"/>
+<text x="910" y="257" text-anchor="end" font-size="16" font-weight="400">448.1  (410.3 to 474.7)</text>
+<text x="26" y="325" text-anchor="start" font-size="19" font-weight="700">8 concurrent requests   /   Opening 1214 median vs 1017    +28.1%</text>
+<path d="M180 339v112" stroke="#c6d0dd"/>
+<text x="180" y="470" text-anchor="middle" font-size="14" font-weight="400">0</text>
+<path d="M305 339v112" stroke="#c6d0dd"/>
+<text x="305" y="470" text-anchor="middle" font-size="14" font-weight="400">500</text>
+<path d="M430 339v112" stroke="#c6d0dd"/>
+<text x="430" y="470" text-anchor="middle" font-size="14" font-weight="400">1000</text>
+<path d="M555 339v112" stroke="#c6d0dd"/>
+<text x="555" y="470" text-anchor="middle" font-size="14" font-weight="400">1500</text>
+<path d="M680 339v112" stroke="#c6d0dd"/>
+<text x="680" y="470" text-anchor="middle" font-size="14" font-weight="400">2000</text>
+<text x="20" y="363" text-anchor="start" font-size="16" font-weight="700">1214  C_before</text>
+<rect x="180" y="350" width="455.81" height="14" fill="#006f68"/>
+<path d="M635.26 347v20m0 -10h7.66m0 -10v20" stroke="#10253b" stroke-width="2"/>
+<text x="910" y="363" text-anchor="end" font-size="16" font-weight="400">1,823.2  (1,821.0 to 1,851.7)</text>
+<text x="20" y="401" text-anchor="start" font-size="16" font-weight="700">1017  A</text>
+<rect x="180" y="388" width="355.82" height="14" fill="#365997"/>
+<path d="M477.38 385v20m0 -10h66.52m0 -10v20" stroke="#10253b" stroke-width="2"/>
+<text x="910" y="401" text-anchor="end" font-size="16" font-weight="400">1,423.3  (1,189.5 to 1,455.6)</text>
+<text x="20" y="439" text-anchor="start" font-size="16" font-weight="700">1214  C_restore</text>
+<rect x="180" y="426" width="456.53" height="14" fill="#006f68"/>
+<path d="M635.26 423v20m0 -10h15.78m0 -10v20" stroke="#10253b" stroke-width="2"/>
+<text x="910" y="439" text-anchor="end" font-size="16" font-weight="400">1,826.1  (1,821.0 to 1,884.2)</text>
+</g>
+</svg>
