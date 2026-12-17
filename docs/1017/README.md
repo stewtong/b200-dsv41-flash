@@ -88,18 +88,20 @@ With 32 outstanding 128K-input requests, first output on `2xtp4` took 19.2 s aga
 <a name="k5-validation-with-thinking-off"></a>
 ### K5 validation on Fast and mixed traffic
 
-Fast disables thinking. Think enables it. The [higher mixed load](../../results/finalist-validation/report.md#fixed-offered-traffic-constrains-completed-task-throughput) combined four Fast and two Think requests per second. A separate Fast-only control used four requests per second.
+Fast disables thinking. Think enables it. The [higher mixed load](../../results/finalist-validation/report.md#fixed-offered-traffic-constrains-completed-task-throughput) combined four Fast and two Think requests per second for two 60-second windows. A separate control ran four Fast requests per second for one 60-second window.
 
-In each of the two 60-second windows at that rate, a correct answer counted toward the one-second result only if it finished within one second of dispatch and before the window closed.
+In each mixed window at six requests per second, a correct answer counted toward the one-second result only if it finished within one second of dispatch and before the window closed.
 
 | Measurement on `2xtp4` | K5 / NoSpec |
 | --- | --- |
-| Output-token throughput with 2,048 fixed output tokens, three paired repetitions | 1.73× and 1.83× at 8K input with 1 and 8 requests, respectively, and 1.83× and 1.34× at 64K |
+| [Fixed-output throughput](../../results/tuning-adaptation/README.md#static-dspark-k5-on-two-tp4-replicas) with 2,048 output tokens, three paired repetitions | 1.73× and 1.83× at 8K input with 1 and 8 requests, respectively, and 1.83× and 1.34× at 64K |
 | Output-token throughput for natural-stop answers at about 8K input and 8 concurrent requests | 2.10× median, range 1.35 to 7.23× across five prompt blocks |
 | [Correct answers within one second](../../results/finalist-validation/report.md#a-latency-limit-exposes-a-useful-work-benefit) at six requests/s, mixed Fast and Think | 1.087× and 1.092× (262 against 241 in the first window, 262 against 240 in the second) |
 | Selected Fast quality panel, 200 tasks × 2 seeds | 71.25% K5 against 71.5% NoSpec, paired interval −2.75 to +2.00 percentage points |
 
-Natural-stop answers were short (3 to 16 tokens per single request), so prefill and cache history weigh heavily in those ratios. The [validation report](../../results/finalist-validation/report.md) gives limits and repetitions, including an inconclusive first-output check at 64K. The five prompt blocks shared one engine history. Short load windows covered ten repeated questions. The selected panel tested only `2xtp4` and did not test whether K5 and NoSpec sample from the same distribution.
+The [fixed-output study](../../results/tuning-adaptation/README.md#static-dspark-k5-on-two-tp4-replicas) was inconclusive. At 64K input and one request, the three paired first-output latency ratios fell on both sides of the 1.05 limit.
+
+In the [validation study](../../results/finalist-validation/report.md), natural-stop answers were short (3 to 16 tokens per single request), so prefill and cache history weigh heavily in those ratios. The five prompt blocks shared one engine history. Short load windows covered ten repeated questions. The selected panel tested only `2xtp4` and did not test whether K5 and NoSpec sample from the same distribution.
 
 ### Multi-turn load with forced output
 

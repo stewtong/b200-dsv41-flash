@@ -60,7 +60,7 @@ The [full offline walkthrough](docs/1214/README.md#verify-the-report-offline) ve
 
 For 1214, [inspect the pinned launch command](docs/launching-1214.md#inspect-the-baseline-launch-without-starting-anything) or [rehearse the capture with synthetic inputs](docs/launching-1214.md#run-a-three-arm-rehearsal). [Live capture](docs/launching-1214.md#capture-on-an-authorized-already-isolated-engine) requires a qualified, isolated engine.
 
-For 1017, these fixtures exercise streaming, persistence, interruption and recovery with synthetic clocks and temporary loopback ports. Run them from the repository root. The burst fixture deliberately checks one response against a wrong answer. Expect one valid request out of two.
+Run the 1017 fixtures from the repository root. They use temporary loopback ports to test streaming, persistence, interruption and recovery. The single-request fixture records fixed timestamps. The burst fixture measures elapsed time with the local monotonic clock and deliberately checks one response against a wrong answer. Expect one valid request out of two.
 
 ```sh
 (
