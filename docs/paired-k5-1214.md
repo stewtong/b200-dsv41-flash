@@ -33,7 +33,13 @@ Each case ran once per deployment on the first engine. One cold request preceded
 
 ## Separate Think replay windows measured latency and repetition
 
-Both engines passed **13 of 14 selected windows on 1214 and 10 of 14 on 1017**. Capacity windows used direct engine requests, while fixed bursts used the routed deployment. Require both engines separately to finish every turn, drain within 120 seconds, avoid overload stops and meet 95th-percentile limits of 10 seconds to first output including reasoning and 30 seconds to completion. A missed turn counts as infinitely late. One 1214 stream failed despite HTTP 200. Its paired order 42 has a usage mismatch and stays in the denominator. Capacity p95 measures latency from dispatch. Only 1,898 of 12,872 turns per deployment have a scheduled timestamp. The 360-second load window starts 60 seconds into the group clock. Divide completed output tokens by 360 for the offered rate. For the delivered rate, divide the same tokens by `max(360, last successful end in seconds - 60)` to include drain time. These selected loads cannot establish maximum capacity. [Per-engine and pooled results](../results/1214-paired-k5/capacity.csv)
+Both engines met the criteria in **13 of 14 selected windows on 1214 and 10 of 14 on 1017**. Capacity windows used direct engine requests, while fixed bursts used the routed deployment. Each engine had to finish every turn, drain within 120 seconds, avoid overload stops and meet 95th-percentile limits of 10 seconds to first output including reasoning and 30 seconds to completion. A missed turn counts as infinitely late.
+
+In [1017 window `W2-0.144`, repeat 0](../results/1214-paired-k5/capacity.csv), the pooled completion p95 was 29.02 seconds. Engine 0 took 30.53 seconds at p95 and engine 1 took 28.17 seconds. Engine 0 exceeded the 30-second limit, so the window failed. Using pooled results alone would have counted 11 of 14 windows as passes on 1017.
+
+One 1214 stream failed despite HTTP 200. Its paired order 42 has a usage mismatch and stays in the denominator.
+
+Capacity p95 measures latency from dispatch. Only 1,898 of 12,872 turns per deployment have a scheduled timestamp. The 360-second load window starts 60 seconds into the group clock. The CSV field `offered_tps` divides output tokens from completed turns by 360 seconds, including tokens generated during drain. The field `delivered_tps` divides the same count by `max(360, last successful end in seconds - 60)` to include drain time. These selected loads cannot establish maximum capacity.
 
 | Per 12,872 scheduled turns | 1017 | 1214 |
 |---|---:|---:|

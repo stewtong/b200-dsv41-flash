@@ -45,6 +45,12 @@ We kept CPU offload and bounded replay enabled on 1214.
 
 In both experiments, baseline drift prevented a firm conclusion about speed. Each test used one four-GPU engine on the eight-GPU host. Standalone four-GPU performance remains unmeasured.
 
+## Experiment design and execution
+
+Stew Tong, deployment and experiment lead
+
+I deployed the two replicas, designed the experiments, set GPU-hour budgets and acceptance criteria, and verified the results. I used coding agents to implement the tests.
+
 ## Verify the published results
 
 From the repository root with Python 3.13, check the paired comparison without GPUs or credentials.
