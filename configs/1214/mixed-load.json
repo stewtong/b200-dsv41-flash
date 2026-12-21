@@ -1,0 +1,14 @@
+{
+  "seed": 12142026,
+  "prompt_seed": 12142127,
+  "rotate_first_word": true,
+  "blocks": 8,
+  "lead": 15,
+  "seconds": 90,
+  "offsets": [10, 30, 50, 70],
+  "windows": [[0, 1], [0, 4], [36, 0], [36, 1], [36, 4]],
+  "conditions": [[8192, 0], [8192, 7168], [65536, 0], [65536, 57344]],
+  "interactive_output": 512,
+  "batch_input": 8192,
+  "batch_output": 1024
+}
