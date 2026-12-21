@@ -109,6 +109,9 @@ def tuning(root):
 
 def verify(root):
     runtime.verify_evidence_manifest(root)
+    if root.name == '1214-mixed-load':
+        import mixed_report
+        return mixed_report.verify(root)
     if root.name == '1214-placement':
         import placement_report
         return placement_report.verify(root)

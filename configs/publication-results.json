@@ -1,6 +1,11 @@
 {
   "schema": "publication-result-inventory/v1",
   "paths": [
+    "results/1214-mixed-load/SHA256SUMS",
+    "results/1214-mixed-load/blocks.csv",
+    "results/1214-mixed-load/requests.csv",
+    "results/1214-mixed-load/windows.csv",
+    "results/1214-mixed-load/workload.json",
     "results/1214-paired-k5/SHA256SUMS",
     "results/1214-paired-k5/capacity.csv",
     "results/1214-paired-k5/channels.csv",

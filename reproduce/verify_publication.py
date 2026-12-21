@@ -11,7 +11,7 @@ ROOT_FILES = {'.gitignore', '.gitattributes', 'README.md'}
 RESULTS = {'fixed-comparison', 'context-1m-output2048', 'tuning-adaptation', 'finalist-validation',
            'sustained-speculation-layouts', 'capacity-at-latency-target', '1214-single-stream',
            '1214-paired-k5', '1214-profile-controls', '1214-prefix-replay', '1214-startup',
-           '1214-placement'}
+           '1214-placement', '1214-mixed-load'}
 SUFFIXES = {'.py', '.sh', '.md', '.json', '.csv', '.svg', '.png', '.txt', '.lock'}
 PRIVATE_PARTS = {'raw', 'evidence', 'job-monitor', 'campaign-control', 'failures', 'attempts', '__pycache__'}
 SECRET_PATTERNS = [

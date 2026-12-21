@@ -2,6 +2,18 @@
 <a name="deepseek-v41-flash-1214-on-eight-b200s"></a>
 # DeepSeek V4.1 Flash 1214 benchmarks on eight NVIDIA B200 GPUs
 
+With 36 batch jobs outstanding, median time to first visible text for one fresh 65,536-token prompt rose from **0.95 to 3.17 seconds**. Across four prompt conditions, waits rose **581% for one user and 409% for four** versus interactive traffic alone. Completed batch output tokens per second fell **2.08% and 2.18%**, respectively, versus batch traffic alone.
+
+We sent four groups of one or four interactive requests per 90-second interactive window. In each block we averaged the four conditions’ percentage changes in wait, giving each equal weight. We report the median changes across eight randomized blocks on DeepSeek V4.1 Flash 1214 with vLLM 0.35.0 and two four-GPU B200 replicas. Other traffic overlapped every window.
+
+## Concurrency and batching benchmarks
+
+| Experiment | Finding | Links |
+|---|---|---|
+| Mixed interactive and batch traffic | With 36 batch jobs outstanding, time to first visible text rose 581% for one user versus interactive traffic alone. | [Report](../mixed-load-1214.md) · [Data](../../results/1214-mixed-load/blocks.csv) · [Reproduce](../mixed-load.md) |
+| Replica placement | Compared with 4/4, a 5/3 split raised output throughput by 7.2% and delayed the last stream’s first visible text by 535 ms. | [Report](../placement-1214.md) · [Data](../../results/1214-placement/bursts.csv) |
+| Concurrent startup | In all six original bursts of eight requests, first visible text arrived in groups of **2-2-2-1-1**. | [Report](../startup-1214.md#all-six-original-bursts-split-five-to-three) · [Data](../../results/1214-paired-k5/observations.csv) |
+
 With two four-GPU replicas, [splitting eight cold requests 5/3 instead of 4/4](../placement-1214.md) increased whole-burst output throughput by 7.2% but added 535 ms to the wait for the last stream’s first visible text. These are median paired changes across six blocks on 1214 with other traffic present.
 
 In a separate comparison at eight concurrent cold requests, 1214 delivered higher throughput and earlier first visible text than 1017. On a single engine with warm prompts, first visible text arrived later.
@@ -114,7 +126,7 @@ The 30 supplemental retrievals stayed outside the score. Their timings describe 
 
 ## Verify the report offline
 
-From the repository root, use Python 3.13 and an empty temporary directory. The commands check all twelve packages, including the [routed startup study](../startup-1214.md) and [controlled placement study](../placement-1214.md), and compare the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
+From the repository root, use Python 3.13 and an empty temporary directory. The commands check all thirteen packages, including [routed startup](../startup-1214.md), [controlled placement](../placement-1214.md) and [mixed load](../mixed-load-1214.md), and compare the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
 
 ```sh
 set -eu
@@ -123,7 +135,7 @@ tool=reproduce
 results=results
 docs=docs
 for study in 1214-paired-k5 1214-single-stream 1214-profile-controls 1214-prefix-replay 1214-startup \
-  1214-placement capacity-at-latency-target sustained-speculation-layouts finalist-validation \
+  1214-placement 1214-mixed-load capacity-at-latency-target sustained-speculation-layouts finalist-validation \
   tuning-adaptation fixed-comparison context-1m-output2048
 do
   python3 -B "$tool/verify_result_package.py" "$results/$study"
@@ -138,6 +150,8 @@ cmp "$docs/startup-historical.svg" "$work/historical.svg"
 cmp "$docs/startup-routed.svg" "$work/routed.svg"
 python3 -B "$tool/placement_report.py" --svg "$work/placement.svg"
 cmp "$docs/placement-1214.svg" "$work/placement.svg"
+python3 -B "$tool/mixed_report.py" --svg "$work/mixed.svg"
+cmp "$docs/mixed-load-1214.svg" "$work/mixed.svg"
 ```
 
 Expect 27,933 completions, 969 core and 30 supplemental Engram observations (999 total), `controls-stable` for profiling and `inconclusive` for both tuning comparisons. Both diffs should be empty. The [report generator](../../reproduce/report1214.py) verifies the four packages before reading the tables. These checks cannot recover raw GPU events, rerun inference or confirm service health.

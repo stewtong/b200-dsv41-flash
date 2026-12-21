@@ -1,0 +1,20 @@
+{
+  "date_utc": "2026-12-21",
+  "hardware": "8 B200",
+  "replicas": 2,
+  "tensor_parallel": 4,
+  "runtime": "vLLM 0.35.0",
+  "route": "node-local consistent hash",
+  "router_version": "0.1.14",
+  "sampling": "greedy",
+  "thinking": false,
+  "ignore_eos": true,
+  "model": "DeepSeek-V4.1-Flash-1214",
+  "inputs": {
+    "configs/1214/baseline.json": "b75d6271821074793bce3e3286b67cdad967e1da5562024c17161ef2984e44f7",
+    "configs/1214/mixed-load.json": "81577d0d9652c552806ba12e26cf885478b0bba229a027e3a77a06a63594974a",
+    "reproduce/cold_burst.py": "2689a6ddfca9dd06c87fc57f45f2c6b7c54ca353d7a45253e6f912848370954e",
+    "reproduce/mixed_load.py": "26f175c82ffd3d2b85364e3bd9ab67570d6b4a9b6d83068b5b462d9f82a5e09c",
+    "reproduce/mixed_score.py": "a980f3e33f199c733ce7c82488209ae8e3228bc2656080ef5c98a41f178ae9fe"
+  }
+}

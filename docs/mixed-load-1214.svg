@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="536" viewBox="0 0 960 536">
+<title>Extra wait under 36 batch jobs, one user at 65,536 tokens</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="15" fill="#1b3244">
+<text x="30" y="37" font-size="23" font-weight="bold">Extra wait for first visible text under batch load</text>
+<text x="30" y="66">One user, 65,536 input tokens. Each row pairs two changes from interactive-only service.</text>
+<circle cx="42" cy="99" r="6" fill="#a74717"/><text x="57" y="104">Fresh</text>
+<rect x="162" y="93" width="12" height="12" fill="#087873"/><text x="183" y="104">Primed for 87.5% reuse</text>
+<text x="930" y="104" text-anchor="end">Fresh minus primed</text>
+<path d="M135.0 120 V465" stroke="#6a8190"/>
+<text x="135.0" y="488" text-anchor="middle">0</text>
+<path d="M262.0 120 V465" stroke="#dae2e7"/>
+<text x="262.0" y="488" text-anchor="middle">1,100</text>
+<path d="M389.0 120 V465" stroke="#dae2e7"/>
+<text x="389.0" y="488" text-anchor="middle">2,200</text>
+<path d="M516.0 120 V465" stroke="#dae2e7"/>
+<text x="516.0" y="488" text-anchor="middle">3,300</text>
+<path d="M643.0 120 V465" stroke="#dae2e7"/>
+<text x="643.0" y="488" text-anchor="middle">4,400</text>
+<path d="M770.0 120 V465" stroke="#dae2e7"/>
+<text x="770.0" y="488" text-anchor="middle">5,500</text>
+<text x="30" y="148">Block 1</text>
+<path d="M379.9 140 L248.3 146" stroke="#9aabb6" stroke-width="3"/>
+<circle cx="379.9" cy="140" r="7" fill="#a74717"/>
+<rect x="242.3" y="140" width="12" height="12" fill="#087873"/>
+<text x="930" y="148" text-anchor="end">+1,140 ms</text>
+<text x="30" y="191">Block 2</text>
+<path d="M479.1 183 L444.6 189" stroke="#9aabb6" stroke-width="3"/>
+<circle cx="479.1" cy="183" r="7" fill="#a74717"/>
+<rect x="438.6" y="183" width="12" height="12" fill="#087873"/>
+<text x="930" y="191" text-anchor="end">+299 ms</text>
+<text x="30" y="234">Block 3</text>
+<path d="M191.4 226 L590.7 232" stroke="#9aabb6" stroke-width="3"/>
+<circle cx="191.4" cy="226" r="7" fill="#a74717"/>
+<rect x="584.7" y="226" width="12" height="12" fill="#087873"/>
+<text x="930" y="234" text-anchor="end">-3,459 ms</text>
+<text x="30" y="277">Block 4</text>
+<path d="M362.9 269 L761.4 275" stroke="#9aabb6" stroke-width="3"/>
+<circle cx="362.9" cy="269" r="7" fill="#a74717"/>
+<rect x="755.4" y="269" width="12" height="12" fill="#087873"/>
+<text x="930" y="277" text-anchor="end">-3,451 ms</text>
+<text x="30" y="320">Block 5</text>
+<path d="M271.4 312 L626.1 318" stroke="#9aabb6" stroke-width="3"/>
+<circle cx="271.4" cy="312" r="7" fill="#a74717"/>
+<rect x="620.1" y="312" width="12" height="12" fill="#087873"/>
+<text x="930" y="320" text-anchor="end">-3,072 ms</text>
+<text x="30" y="363">Block 6</text>
+<path d="M555.5 355 L321.7 361" stroke="#9aabb6" stroke-width="3"/>
+<circle cx="555.5" cy="355" r="7" fill="#a74717"/>
+<rect x="315.7" y="355" width="12" height="12" fill="#087873"/>
+<text x="930" y="363" text-anchor="end">+2,025 ms</text>
+<text x="30" y="406">Block 7</text>
+<path d="M292.0 398 L333.2 404" stroke="#9aabb6" stroke-width="3"/>
+<circle cx="292.0" cy="398" r="7" fill="#a74717"/>
+<rect x="327.2" y="398" width="12" height="12" fill="#087873"/>
+<text x="930" y="406" text-anchor="end">-357 ms</text>
+<text x="30" y="449">Block 8</text>
+<path d="M549.8 441 L278.7 447" stroke="#9aabb6" stroke-width="3"/>
+<circle cx="549.8" cy="441" r="7" fill="#a74717"/>
+<rect x="272.7" y="441" width="12" height="12" fill="#087873"/>
+<text x="930" y="449" text-anchor="end">+2,348 ms</text>
+<text x="450" y="521" text-anchor="middle">Mixed wait minus interactive-only wait (ms)</text>
+</g></svg>
