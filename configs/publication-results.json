@@ -1,6 +1,13 @@
 {
   "schema": "publication-result-inventory/v1",
   "paths": [
+    "results/1214-adaptive-burst/A0.json",
+    "results/1214-adaptive-burst/A1.json",
+    "results/1214-adaptive-burst/B.json",
+    "results/1214-adaptive-burst/SHA256SUMS",
+    "results/1214-adaptive-burst/bursts.json",
+    "results/1214-adaptive-burst/comparisons.json",
+    "results/1214-adaptive-burst/workload.json",
     "results/1214-mixed-load/SHA256SUMS",
     "results/1214-mixed-load/blocks.csv",
     "results/1214-mixed-load/requests.csv",

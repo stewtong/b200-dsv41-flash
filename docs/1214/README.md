@@ -13,6 +13,7 @@ We sent four groups of one or four interactive requests per 90-second interactiv
 | Mixed interactive and batch traffic | With 36 batch jobs outstanding, time to first visible text rose 581% for one user versus interactive traffic alone. | [Report](../mixed-load-1214.md) · [Data](../../results/1214-mixed-load/blocks.csv) · [Reproduce](../mixed-load.md) |
 | Replica placement | Compared with 4/4, a 5/3 split raised output throughput by 7.2% and delayed the last stream’s first visible text by 535 ms. | [Report](../placement-1214.md) · [Data](../../results/1214-placement/bursts.csv) |
 | Concurrent startup | In all six original bursts of eight requests, first visible text arrived in groups of **2-2-2-1-1**. | [Report](../startup-1214.md#all-six-original-bursts-split-five-to-three) · [Data](../../results/1214-paired-k5/observations.csv) |
+| Adaptive verification | At 16 concurrent requests on one four-GPU engine, adaptive K5 missed the 5% throughput target against both fixed K5 runs. | [Report](../adaptive-verification-1214.md) · [Data](../../results/1214-adaptive-burst/comparisons.json) · [Reproduce](../adaptive-verification.md) |
 
 With two four-GPU replicas, [splitting eight cold requests 5/3 instead of 4/4](../placement-1214.md) increased whole-burst output throughput by 7.2% but added 535 ms to the wait for the last stream’s first visible text. These are median paired changes across six blocks on 1214 with other traffic present.
 
@@ -23,6 +24,10 @@ In a separate comparison at eight concurrent cold requests, 1214 delivered highe
 **Inherited from 1017.** The [capacity study](../../results/capacity-at-latency-target/report.md) informed four-way tensor parallelism (TP4) and static DSpark with five draft tokens (K5). K5 met the latency target at loads where decoding without speculation missed it. See the [six earlier studies](../1017/README.md) for the layout comparisons. These studies do not rank layouts or scheduler settings on 1214. They also leave the gain from K5 over decoding without speculation unmeasured on 1214.
 
 **Measured on 1214.** Each [engine](../../configs/1214/baseline.json) used vLLM 0.35.0, K5, FP8 key/value (KV) cache, CPU Engram offload, prefix caching and bounded replay. Chunked prefill had an 8,192-token batch budget. The limit of 1,048,576 tokens includes input and output. The single-engine tests used four GPUs on the same eight-GPU host. Performance on a standalone four-GPU host remains unknown.
+
+## Adaptive K5 missed the 5% throughput target at 16 concurrent requests
+
+On a single four-GPU engine, adaptive verification changed median paired throughput by **+0.80%** against the opening fixed K5 run and **−0.03%** against the restored run. It won five of five pairs against the first control and two of five against the second. The model accepted over 99.6% of verified draft tokens on this [synthetic counting task](../adaptive-verification-1214.md).
 
 ## The 1214 deployment delivered more output at eight concurrent requests
 
@@ -126,7 +131,7 @@ The 30 supplemental retrievals stayed outside the score. Their timings describe 
 
 ## Verify the report offline
 
-From the repository root, use Python 3.13 and an empty temporary directory. The commands check all thirteen packages, including [routed startup](../startup-1214.md), [controlled placement](../placement-1214.md) and [mixed load](../mixed-load-1214.md), and compare the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
+From the repository root, use Python 3.13 and an empty temporary directory. The commands check all fourteen packages, including [routed startup](../startup-1214.md), [controlled placement](../placement-1214.md) and [mixed load](../mixed-load-1214.md), and compare the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
 
 ```sh
 set -eu
@@ -135,7 +140,7 @@ tool=reproduce
 results=results
 docs=docs
 for study in 1214-paired-k5 1214-single-stream 1214-profile-controls 1214-prefix-replay 1214-startup \
-  1214-placement 1214-mixed-load capacity-at-latency-target sustained-speculation-layouts finalist-validation \
+  1214-placement 1214-mixed-load 1214-adaptive-burst capacity-at-latency-target sustained-speculation-layouts finalist-validation \
   tuning-adaptation fixed-comparison context-1m-output2048
 do
   python3 -B "$tool/verify_result_package.py" "$results/$study"

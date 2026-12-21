@@ -25,6 +25,7 @@
 !/results/1214-startup/
 !/results/1214-placement/
 !/results/1214-mixed-load/
+!/results/1214-adaptive-burst/
 
 # Runtime captures, incident evidence, archives and credentials.
 __pycache__/

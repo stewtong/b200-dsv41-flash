@@ -13,6 +13,7 @@ We sent four groups of one or four interactive requests per 90-second interactiv
 | Mixed interactive and batch traffic | With 36 batch jobs outstanding, time to first visible text rose 581% for one user versus interactive traffic alone. | [Report](docs/mixed-load-1214.md) · [Data](results/1214-mixed-load/blocks.csv) · [Reproduce](docs/mixed-load.md) |
 | Replica placement | Compared with 4/4, a 5/3 split raised output throughput by 7.2% and delayed the last stream’s first visible text by 535 ms. | [Report](docs/placement-1214.md) · [Data](results/1214-placement/bursts.csv) |
 | Concurrent startup | In all six original bursts of eight requests, first visible text arrived in groups of **2-2-2-1-1**. | [Report](docs/startup-1214.md#all-six-original-bursts-split-five-to-three) · [Data](results/1214-paired-k5/observations.csv) |
+| Adaptive verification | At 16 concurrent requests on one four-GPU engine, adaptive K5 missed the 5% throughput target against both fixed K5 runs. | [Report](docs/adaptive-verification-1214.md) · [Data](results/1214-adaptive-burst/comparisons.json) · [Reproduce](docs/adaptive-verification.md) |
 
 [1214 report](docs/1214/README.md) · [1017 studies](docs/1017/README.md) · [Verify offline](#verify-the-published-results) · [Launch guide](docs/launching-1214.md#inspect-the-baseline-launch-without-starting-anything)
 
@@ -22,6 +23,10 @@ We sent four groups of one or four interactive requests per 90-second interactiv
 - **At 7/1, both metrics worsened.** Compared with 4/4, throughput fell 10.5% and the last stream’s first visible text arrived 1,574 ms later by median paired change. The [controlled experiment](docs/placement-1214.md) assigned requests directly to replicas. The [routed study](docs/startup-1214.md) recorded the placements chosen by the router.
 - **Throughput at eight concurrent requests.** The [1214 deployment](docs/paired-k5-1214.md) delivered **28.1% higher median node throughput** than 1017 in cold bursts with thinking off. Each request used 64,000 input and 2,048 fixed output tokens. Both the checkpoint and vLLM changed. Single-request throughput was inconclusive.
 - **Turn completion under load.** In a [separate test on 1017](results/capacity-at-latency-target/report.md#k5-against-nospec), DSpark speculative decoding with five draft tokens (K5) finished **503 of 504 turns within 30 seconds**, compared with **392 of 504** without speculation. One four-GPU engine per configuration replayed identical inputs with thinking enabled. The engine without speculation was overloaded, so the comparison includes queueing time.
+
+## Adaptive K5 missed the 5% throughput target at 16 concurrent requests
+
+In a [separate test on one four-GPU engine](docs/adaptive-verification-1214.md), adaptive verification with five draft tokens (K5) changed median paired output throughput by **+0.80%** against the opening fixed K5 run and **−0.03%** against the restored run. The fixed runs differed by +0.90%. Adaptive verification skipped 70 of 136,910 proposals on this synthetic counting task.
 
 ## Deployment decisions
 
@@ -71,7 +76,7 @@ From the repository root with Python 3.13, check the paired comparison without G
 python3 -B reproduce/verify_result_package.py results/1214-paired-k5
 ```
 
-The [full offline walkthrough](docs/1214/README.md#verify-the-report-offline) verifies all thirteen result packages and rebuilds the CSV tables and SVG figures byte for byte. These checks use recorded results without running inference or rescoring answers. The [publication policy](docs/publication-policy.md) keeps raw responses, failure logs and interrupted attempts private. Public records identify the original producer code by content hash.
+The [full offline walkthrough](docs/1214/README.md#verify-the-report-offline) verifies all fourteen result packages and rebuilds the CSV tables and SVG figures byte for byte. These checks use recorded results without running inference or rescoring answers. The [publication policy](docs/publication-policy.md) keeps raw responses, failure logs and interrupted attempts private. Public records identify the original producer code by content hash.
 
 <a name="run-the-harness-locally"></a>
 ## Run the benchmarks

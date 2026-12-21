@@ -109,6 +109,9 @@ def tuning(root):
 
 def verify(root):
     runtime.verify_evidence_manifest(root)
+    if root.name == '1214-adaptive-burst':
+        import adaptive_report
+        return adaptive_report.verify(root)
     if root.name == '1214-mixed-load':
         import mixed_report
         return mixed_report.verify(root)
