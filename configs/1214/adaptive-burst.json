@@ -1,0 +1,11 @@
+{
+  "seed": 12211214,
+  "sets": 5,
+  "widths": [1, 4, 8, 16, 32],
+  "warmup": 16,
+  "input": 64000,
+  "output": 2048,
+  "timeout": 180,
+  "sample_period": 0.25,
+  "candidate_change": {"enable_adaptive_verification": true}
+}
