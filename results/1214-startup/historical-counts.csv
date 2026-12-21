@@ -1,0 +1,13 @@
+stage,order,replica,completed,output_tokens,cache_hits
+C_before,4,0,5,10240,0
+C_before,4,1,3,6144,0
+C_before,8,0,5,10240,0
+C_before,8,1,3,6144,0
+C_before,12,0,5,10240,0
+C_before,12,1,3,6144,0
+C_restore,4,0,5,10240,0
+C_restore,4,1,3,6144,0
+C_restore,8,0,5,10240,0
+C_restore,8,1,3,6144,0
+C_restore,12,0,5,10240,0
+C_restore,12,1,3,6144,0

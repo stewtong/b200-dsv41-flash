@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 440">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" font-size="15" fill="#173452">
+<text x="16" y="25">First visible text since earliest dispatch (ms)</text>
+<text x="636" y="25" fill="#006a91">Replica 0</text>
+<text x="762" y="25" fill="#ae450a">Replica 1</text>
+<path d="M200 54 V422" stroke="#d6e1ed"/>
+<text x="200" y="48" text-anchor="middle">0</text>
+<path d="M330 54 V422" stroke="#d6e1ed"/>
+<text x="330" y="48" text-anchor="middle">800</text>
+<path d="M460 54 V422" stroke="#d6e1ed"/>
+<text x="460" y="48" text-anchor="middle">1600</text>
+<path d="M590 54 V422" stroke="#d6e1ed"/>
+<text x="590" y="48" text-anchor="middle">2400</text>
+<path d="M720 54 V422" stroke="#d6e1ed"/>
+<text x="720" y="48" text-anchor="middle">3200</text>
+<path d="M850 54 V422" stroke="#d6e1ed"/>
+<text x="850" y="48" text-anchor="middle">4000</text>
+<path d="M980 54 V422" stroke="#d6e1ed"/>
+<text x="980" y="48" text-anchor="middle">4800</text>
+<text x="16" y="87">Block 1  (4 / 4)</text>
+<path d="M200 82 h780" stroke="#d6e1ed"/>
+<circle cx="355.50" cy="73" r="5" fill="#006a91"><title>957.0 ms, replica 0</title></circle>
+<circle cx="357.13" cy="91" r="5" fill="#ae450a"><title>967.0 ms, replica 1</title></circle>
+<circle cx="450.95" cy="91" r="5" fill="#ae450a"><title>1544.3 ms, replica 1</title></circle>
+<circle cx="453.38" cy="73" r="5" fill="#006a91"><title>1559.2 ms, replica 0</title></circle>
+<circle cx="545.01" cy="91" r="5" fill="#ae450a"><title>2123.1 ms, replica 1</title></circle>
+<circle cx="548.98" cy="73" r="5" fill="#006a91"><title>2147.6 ms, replica 0</title></circle>
+<circle cx="644.86" cy="91" r="5" fill="#ae450a"><title>2737.6 ms, replica 1</title></circle>
+<circle cx="666.13" cy="73" r="5" fill="#006a91"><title>2868.5 ms, replica 0</title></circle>
+<text x="16" y="143">Block 2  (3 / 5)</text>
+<path d="M200 138 h780" stroke="#d6e1ed"/>
+<circle cx="347.34" cy="147" r="5" fill="#ae450a"><title>906.7 ms, replica 1</title></circle>
+<circle cx="440.97" cy="147" r="5" fill="#ae450a"><title>1482.9 ms, replica 1</title></circle>
+<circle cx="463.25" cy="129" r="5" fill="#006a91"><title>1620.0 ms, replica 0</title></circle>
+<circle cx="536.33" cy="147" r="5" fill="#ae450a"><title>2069.7 ms, replica 1</title></circle>
+<circle cx="560.35" cy="129" r="5" fill="#006a91"><title>2217.5 ms, replica 0</title></circle>
+<circle cx="632.68" cy="147" r="5" fill="#ae450a"><title>2662.6 ms, replica 1</title></circle>
+<circle cx="660.41" cy="129" r="5" fill="#006a91"><title>2833.3 ms, replica 0</title></circle>
+<circle cx="740.40" cy="147" r="5" fill="#ae450a"><title>3325.5 ms, replica 1</title></circle>
+<text x="16" y="199">Block 3  (6 / 2)</text>
+<path d="M200 194 h780" stroke="#d6e1ed"/>
+<circle cx="345.43" cy="185" r="5" fill="#006a91"><title>894.9 ms, replica 0</title></circle>
+<circle cx="350.22" cy="203" r="5" fill="#ae450a"><title>924.4 ms, replica 1</title></circle>
+<circle cx="439.67" cy="203" r="5" fill="#ae450a"><title>1474.9 ms, replica 1</title></circle>
+<circle cx="444.27" cy="185" r="5" fill="#006a91"><title>1503.2 ms, replica 0</title></circle>
+<circle cx="535.79" cy="185" r="5" fill="#006a91"><title>2066.4 ms, replica 0</title></circle>
+<circle cx="630.94" cy="185" r="5" fill="#006a91"><title>2652.0 ms, replica 0</title></circle>
+<circle cx="727.15" cy="185" r="5" fill="#006a91"><title>3244.0 ms, replica 0</title></circle>
+<circle cx="838.19" cy="185" r="5" fill="#006a91"><title>3927.3 ms, replica 0</title></circle>
+<text x="16" y="255">Block 4  (4 / 4)</text>
+<path d="M200 250 h780" stroke="#d6e1ed"/>
+<circle cx="342.95" cy="259" r="5" fill="#ae450a"><title>879.7 ms, replica 1</title></circle>
+<circle cx="348.15" cy="241" r="5" fill="#006a91"><title>911.7 ms, replica 0</title></circle>
+<circle cx="435.68" cy="259" r="5" fill="#ae450a"><title>1450.3 ms, replica 1</title></circle>
+<circle cx="445.57" cy="241" r="5" fill="#006a91"><title>1511.2 ms, replica 0</title></circle>
+<circle cx="529.40" cy="259" r="5" fill="#ae450a"><title>2027.1 ms, replica 1</title></circle>
+<circle cx="541.99" cy="241" r="5" fill="#006a91"><title>2104.6 ms, replica 0</title></circle>
+<circle cx="630.98" cy="259" r="5" fill="#ae450a"><title>2652.2 ms, replica 1</title></circle>
+<circle cx="649.90" cy="241" r="5" fill="#006a91"><title>2768.6 ms, replica 0</title></circle>
+<text x="16" y="311">Block 5  (1 / 7)</text>
+<path d="M200 306 h780" stroke="#d6e1ed"/>
+<circle cx="343.43" cy="315" r="5" fill="#ae450a"><title>882.6 ms, replica 1</title></circle>
+<circle cx="347.18" cy="297" r="5" fill="#006a91"><title>905.8 ms, replica 0</title></circle>
+<circle cx="436.26" cy="315" r="5" fill="#ae450a"><title>1453.9 ms, replica 1</title></circle>
+<circle cx="530.77" cy="315" r="5" fill="#ae450a"><title>2035.5 ms, replica 1</title></circle>
+<circle cx="624.23" cy="315" r="5" fill="#ae450a"><title>2610.6 ms, replica 1</title></circle>
+<circle cx="717.75" cy="315" r="5" fill="#ae450a"><title>3186.1 ms, replica 1</title></circle>
+<circle cx="812.21" cy="315" r="5" fill="#ae450a"><title>3767.4 ms, replica 1</title></circle>
+<circle cx="907.21" cy="315" r="5" fill="#ae450a"><title>4352.1 ms, replica 1</title></circle>
+<text x="16" y="367">Block 6  (5 / 3)</text>
+<path d="M200 362 h780" stroke="#d6e1ed"/>
+<circle cx="342.84" cy="371" r="5" fill="#ae450a"><title>879.0 ms, replica 1</title></circle>
+<circle cx="344.90" cy="353" r="5" fill="#006a91"><title>891.7 ms, replica 0</title></circle>
+<circle cx="437.08" cy="371" r="5" fill="#ae450a"><title>1459.0 ms, replica 1</title></circle>
+<circle cx="441.65" cy="353" r="5" fill="#006a91"><title>1487.1 ms, replica 0</title></circle>
+<circle cx="530.63" cy="371" r="5" fill="#ae450a"><title>2034.7 ms, replica 1</title></circle>
+<circle cx="533.28" cy="353" r="5" fill="#006a91"><title>2050.9 ms, replica 0</title></circle>
+<circle cx="628.43" cy="353" r="5" fill="#006a91"><title>2636.5 ms, replica 0</title></circle>
+<circle cx="734.52" cy="353" r="5" fill="#006a91"><title>3289.3 ms, replica 0</title></circle>
+</g></svg>

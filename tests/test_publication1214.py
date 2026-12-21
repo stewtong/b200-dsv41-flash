@@ -13,6 +13,20 @@ import verify_result_package as results
 
 
 class Publication1214(unittest.TestCase):
+    def test_routed_startup(self):
+        report = results.verify(ROOT / "results/1214-startup")
+        self.assertEqual(len(report["bursts"]), 12)
+        self.assertEqual(report["within_replica_gaps"], 36)
+        self.assertEqual(report["median_gap_ms"], 586.2)
+        wide = [row for row in report["bursts"] if sum(row["split"]) == 8]
+        self.assertEqual([row["latest_ms"] for row in wide],
+                         [2868, 3326, 3927, 2769, 4352, 3289])
+        self.assertEqual(wide[-1]["order"], "10101000")
+        for row in wide:
+            a, b = row["split"]
+            if a != b:
+                self.assertEqual(row["order"][-1], "0" if a > b else "1")
+
     def test_approved_paths(self):
         inventory = policy.read_inventory((ROOT / policy.INVENTORY_PATH).read_bytes())
         paths = [p for p in inventory["paths"] if p.startswith("results/1214-")]

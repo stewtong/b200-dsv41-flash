@@ -109,6 +109,9 @@ def tuning(root):
 
 def verify(root):
     runtime.verify_evidence_manifest(root)
+    if root.name == '1214-startup':
+        import startup_report
+        return startup_report.verify(root)
     if root.name in ('1214-profile-controls', '1214-prefix-replay'):
         import profile_pins1214
         return profile_pins1214.verify(root)

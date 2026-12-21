@@ -112,7 +112,7 @@ The 30 supplemental retrievals stayed outside the score. Their timings describe 
 
 ## Verify the report offline
 
-From the repository root, use Python 3.13 and an empty temporary directory. The commands check all ten packages, including six historical studies, and compare the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
+From the repository root, use Python 3.13 and an empty temporary directory. The commands check all eleven packages, including the [startup study](../startup-1214.md), and compare the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
 
 ```sh
 set -eu
@@ -120,7 +120,7 @@ work=$(mktemp -d)
 tool=reproduce
 results=results
 docs=docs
-for study in 1214-paired-k5 1214-single-stream 1214-profile-controls 1214-prefix-replay \
+for study in 1214-paired-k5 1214-single-stream 1214-profile-controls 1214-prefix-replay 1214-startup \
   capacity-at-latency-target sustained-speculation-layouts finalist-validation \
   tuning-adaptation fixed-comparison context-1m-output2048
 do
@@ -130,6 +130,10 @@ python3 -B "$tool/profile_report1214.py" "$results" "$work/replay"
 diff -ru "$docs/replay-1214" "$work/replay"
 python3 -B "$tool/report1214.py" "$results" "$work/report"
 diff -ru "$docs/1214/figures" "$work/report"
+python3 -B "$tool/startup1214.py" --svg "$work/historical.svg"
+python3 -B "$tool/startup_report.py" --svg "$work/routed.svg"
+cmp "$docs/startup-historical.svg" "$work/historical.svg"
+cmp "$docs/startup-routed.svg" "$work/routed.svg"
 ```
 
 Expect 27,933 completions, 969 core and 30 supplemental Engram observations (999 total), `controls-stable` for profiling and `inconclusive` for both tuning comparisons. Both diffs should be empty. The [report generator](../../reproduce/report1214.py) verifies the four packages before reading the tables. These checks cannot recover raw GPU events, rerun inference or confirm service health.

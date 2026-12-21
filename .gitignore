@@ -22,6 +22,7 @@
 !/results/capacity-at-latency-target/
 !/results/1214-single-stream/
 !/results/1214-paired-k5/
+!/results/1214-startup/
 
 # Runtime captures, incident evidence, archives and credentials.
 __pycache__/

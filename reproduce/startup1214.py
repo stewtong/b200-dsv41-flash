@@ -61,9 +61,13 @@ def render(data, out):
            '<g font-family="sans-serif" font-size="15" fill="#173452">',
            '<text x="16" y="25">First visible text since earliest dispatch (ms)</text>']
     colors = {"0": "#006a91", "1": "#ae450a", "?": "#535d6e"}
+    labels = {r for _, _, points in data for _, r in points}
     for i, (label, color) in enumerate(colors.items()):
+        if label not in labels:
+            continue
         x = 636 + 126 * i
-        svg.append(f'<text x="{x}" y="25" fill="{color}">Replica {label}</text>')
+        legend = "Unattributed" if label == "?" else f"Replica {label}"
+        svg.append(f'<text x="{x}" y="25" fill="{color}">{legend}</text>')
     for i in range(7):
         x = 200 + 130 * i
         svg.append(f'<path d="M{x} 54 V{height-18}" stroke="#d6e1ed"/>')
