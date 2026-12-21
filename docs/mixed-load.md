@@ -18,9 +18,11 @@ Each of eight blocks randomizes five windows. One and four users each run with a
 
 Interactive groups arrive at 10, 30, 50 and 70 seconds. Each combination of length and reuse occupies each offset twice across eight blocks. Interactive requests use 8,192 or 65,536 input tokens and generate 512 tokens. Before the lead-in, a one-output-token request primes each shared prefix. The paired turn uses the same session and salt but changes the suffix after 7,168 or 57,344 tokens. Batch jobs use 8,192 input tokens, 1,024 output tokens and fresh salts.
 
-The tested path uses vLLM 0.35.0. It requires token IDs from chat-aware `/tokenize`, a one-token padding vocabulary, `thinking=false`, `cache_salt`, `ignore_eos`, session affinity and streaming usage. For SGLang or other deployments, adapt tokenization, template handling, prefix isolation, output-length controls and cache accounting to the server. Check rendered IDs and observed reuse before interpreting the priming effect. SGLang is untested.
+The client sends `cache_salt` on every chat request. The vLLM 0.35.0 benchmark also uses token IDs from chat-aware `/tokenize`, a one-token padding vocabulary, `thinking=false`, `ignore_eos`, session affinity and streaming usage. For SGLang or other deployments, adapt tokenization, template handling, prefix isolation, output-length controls and cache accounting to the server. Check rendered IDs and observed reuse before interpreting the priming effect. SGLang is untested.
 
-**Cache isolation.** Changing only the salt left 8,064 of 8,192 tokens cached through the tested router path. The direct path returned zero. Within a block, matched requests share a routing key and all prompt words except the first padding word, which rotates by window. Each prime shares that word with its paired turn. Consecutive run IDs move the prompt seed by 10 million, keeping the eight blocks’ seed ranges disjoint. Incrementing the original seed by one would repeat the next job’s prompt.
+**Cache isolation.** Check `usage.prompt_tokens_details.cached_tokens` on the path you benchmark. In the [streaming chat comparison](mixed-load-1214.md#how-router-versions-handle-cache-salts), changing only `cache_salt` left 8,064 of 8,192 tokens cached through vLLM Router v0.1.14. Router v0.1.18.1 and direct vLLM both reported zero.
+
+To reproduce the B200 run, rotate the first padding word between windows. Keep the routing key and remaining words fixed for matched requests within a block. Each prime shares that first word with its paired turn. Consecutive run IDs move the prompt seed by 10 million, keeping the eight blocks’ seed ranges disjoint. Incrementing the original seed by one would repeat the next job’s prompt.
 
 ## How the scorer pairs requests
 

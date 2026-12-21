@@ -41,9 +41,23 @@ The 8,192-token scheduling budget implies at least eight prefill iterations for 
 
 ## Cache isolation changed the experiment
 
-We excluded the first attempt. All 618 batch completions recorded in its third window reported 8,064 cached tokens out of 8,192 despite fresh salts. In a separate probe with identical prompts and a changed salt, the path through vLLM Router 0.1.14 again returned 8,064 cached tokens. The direct engine and observer-only paths returned zero. The probe identified a difference between paths. It could not establish which component caused it.
+We excluded the first attempt. All 618 batch completions recorded in its third window reported 8,064 cached tokens out of 8,192 despite fresh salts. In a separate probe with identical prompts and a changed salt, the path through vLLM Router v0.1.14 again returned 8,064 cached tokens. The direct engine and observer-only paths returned zero.
 
-Before restarting all eight blocks, we changed the prompt seed and rotated the first padding word between windows. This sacrifices byte-identical text across matched windows. The rest of each prompt, rendered length, arrival offsets and routing keys stayed matched. Each prime changed the suffix exactly at the target boundary and shared the scored turn's salt and routing key. Check reported hits when replaying a routed workload.
+Before restarting all eight blocks, we changed the prompt seed and rotated the first padding word between windows. This sacrifices byte-identical text across matched windows. The rest of each prompt, rendered length, arrival offsets and routing keys stayed matched. Each prime changed the suffix exactly at the target boundary and shared the scored turn's salt and routing key.
+
+### How Router versions handle cache salts
+
+**Router v0.1.14 dropped `cache_salt` on streaming chat requests. Router v0.1.18.1 preserved it.** All eight [B200 mixed-load blocks](../results/1214-mixed-load/workload.json) used v0.1.14.
+
+We compared the versions separately on one vLLM 0.35.0 CPU backend with a synthetic model and 128-token cache blocks. Each Router used `consistent_hash` with one worker. Starting cold on each path, we sent the same 8,192-token prompt three times to `/v1/chat/completions`, holding the session fixed and changing only the salt. Streaming usage reported these cached token counts.
+
+| Path | First request (A) | New salt (B) | Repeat (B) |
+|---|---:|---:|---:|
+| Direct to vLLM | 0 | 0 | 8,064 |
+| Router v0.1.14 | 0 | 8,064 | 8,064 |
+| Router v0.1.18.1 | 0 | 0 | 8,064 |
+
+Reversing the path order with fresh salts gave the same counts. In a separate forwarding test, a mock backend received no `cache_salt` on either v0.1.14 request and the original value on all four v0.1.18.1 requests. [Router PR #162](https://github.com/vllm-project/router/pull/162) added support for forwarding unrecognized chat request fields.
 
 ## Coverage and sensitivity
 
