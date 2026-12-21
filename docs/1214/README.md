@@ -2,7 +2,9 @@
 <a name="deepseek-v41-flash-1214-on-eight-b200s"></a>
 # DeepSeek V4.1 Flash 1214 benchmarks on eight NVIDIA B200 GPUs
 
-At eight concurrent cold requests, 1214 delivered higher throughput and earlier first text than 1017. On a single engine with warm prompts, first text arrived later. The deployment used two four-GPU engines on one node.
+With two four-GPU replicas, [splitting eight cold requests 5/3 instead of 4/4](../placement-1214.md) increased whole-burst output throughput by 7.2% but added 535 ms to the wait for the last stream’s first visible text. These are median paired changes across six blocks on 1214 with other traffic present.
+
+In a separate comparison at eight concurrent cold requests, 1214 delivered higher throughput and earlier first visible text than 1017. On a single engine with warm prompts, first visible text arrived later.
 
 [Verify the report offline](#verify-the-report-offline) · [Inspect the pinned launch](../launching-1214.md#inspect-the-baseline-launch-without-starting-anything)
 
@@ -112,7 +114,7 @@ The 30 supplemental retrievals stayed outside the score. Their timings describe 
 
 ## Verify the report offline
 
-From the repository root, use Python 3.13 and an empty temporary directory. The commands check all eleven packages, including the [startup study](../startup-1214.md), and compare the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
+From the repository root, use Python 3.13 and an empty temporary directory. The commands check all twelve packages, including the [routed startup study](../startup-1214.md) and [controlled placement study](../placement-1214.md), and compare the regenerated CSV and SVG files byte for byte. No GPU, credentials or network access are required.
 
 ```sh
 set -eu
@@ -121,7 +123,7 @@ tool=reproduce
 results=results
 docs=docs
 for study in 1214-paired-k5 1214-single-stream 1214-profile-controls 1214-prefix-replay 1214-startup \
-  capacity-at-latency-target sustained-speculation-layouts finalist-validation \
+  1214-placement capacity-at-latency-target sustained-speculation-layouts finalist-validation \
   tuning-adaptation fixed-comparison context-1m-output2048
 do
   python3 -B "$tool/verify_result_package.py" "$results/$study"
@@ -134,6 +136,8 @@ python3 -B "$tool/startup1214.py" --svg "$work/historical.svg"
 python3 -B "$tool/startup_report.py" --svg "$work/routed.svg"
 cmp "$docs/startup-historical.svg" "$work/historical.svg"
 cmp "$docs/startup-routed.svg" "$work/routed.svg"
+python3 -B "$tool/placement_report.py" --svg "$work/placement.svg"
+cmp "$docs/placement-1214.svg" "$work/placement.svg"
 ```
 
 Expect 27,933 completions, 969 core and 30 supplemental Engram observations (999 total), `controls-stable` for profiling and `inconclusive` for both tuning comparisons. Both diffs should be empty. The [report generator](../../reproduce/report1214.py) verifies the four packages before reading the tables. These checks cannot recover raw GPU events, rerun inference or confirm service health.

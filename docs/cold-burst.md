@@ -1,9 +1,11 @@
 # Measure cold starts through a streaming chat endpoint
 
-Run the client against an OpenAI-compatible Chat Completions server. It uses the Python standard library. Supply the server root and the model name served by that endpoint. For authenticated servers, set `OPENAI_API_KEY` through your existing credential manager. Use a trusted endpoint with TLS or a local connection.
+Run the Python standard-library client against a trusted Chat Completions server. Supply the server root and the model name served by that endpoint.
+
+**Authentication.** Both benchmark clients send any inherited `OPENAI_API_KEY` to the configured servers, including the token counting endpoint. The examples clear it for unauthenticated runs. For authentication, use an isolated environment with a dedicated benchmark credential scoped to the intended servers. Set it through your credential manager and omit `env -u OPENAI_API_KEY` only in that environment. Use HTTPS for remote endpoints.
 
 ```sh
-python3 -B reproduce/cold_burst.py --base "$SERVER_ROOT" --model "$MODEL" --out bursts.csv
+env -u OPENAI_API_KEY python3 -B reproduce/cold_burst.py --base "$SERVER_ROOT" --model "$MODEL" --out bursts.csv &&
 python3 -B reproduce/startup1214.py --csv bursts.csv --svg bursts.svg
 ```
 
@@ -13,7 +15,7 @@ The server needs a chat-aware `/tokenize` endpoint returning `count`, the `think
 
 The client sends eight unscored warmup requests with 32 output tokens, then six blocks alternating between widths 1 and 8 and widths 8 and 1. Scored requests ask for 65,536 input and 1,024 output tokens. Each uses greedy decoding and a new session ID. The client draws padding from a fixed vocabulary using the seed plus ten times the burst index plus the zero-based position. Warmup is index zero. Change `--seed` for a fresh run against a warm cache. Distinct session IDs alone cannot prevent prefix reuse.
 
-The client counts tokens before dispatch, opens a connection per request and waits at a barrier before sending. Each burst has its own monotonic time origin. The CSV records seconds, completed token counts, reported cache hits, finish reasons, errors and synthetic prompt hashes. It omits prompts and generated text. A blank cache field means unknown. Only zero reported hits support a cold label. Exclude `warm` from comparisons. The timeline command shows every row including warmup, and requires a visible start for every stream.
+The client counts tokens before dispatch and waits at a barrier. It records dispatch immediately before each HTTP call. Elapsed times include connection setup and any TLS handshake. Each burst has its own monotonic time origin. The CSV records seconds, completed token counts, reported cache hits, finish reasons, errors and synthetic prompt hashes. It omits prompts and generated text. A blank cache field means unknown. Only zero reported hits support a cold label. Exclude `warm` from comparisons. The timeline command includes warmup and requires first visible text for every stream. If capture fails, inspect the error column before scoring any rows.
 
 ## Interpreting starts
 

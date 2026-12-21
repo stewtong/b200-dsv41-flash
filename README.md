@@ -2,13 +2,13 @@
 <a name="deepseek-v41-flash-1214-and-1017-on-eight-nvidia-b200-gpus"></a>
 # DeepSeek V4.1 Flash inference benchmarks on NVIDIA B200
 
-We tested two releases of DeepSeek V4.1 Flash on one eight-GPU node for long-context coding agents.
+**Splitting eight cold requests 5/3 instead of 4/4 increased output throughput by 7.2% but added 535 ms (18.9%) to the wait for the last stream’s first visible text.** These are median paired changes across six [matched blocks](docs/placement-1214.md) on DeepSeek V4.1 Flash 1214 with two four-GPU B200 replicas. Throughput rose in four blocks and the wait grew in five. Other traffic overlapped every burst.
 
 [1214 report](docs/1214/README.md) · [1017 studies](docs/1017/README.md) · [Verify offline](#verify-the-published-results) · [Launch guide](docs/launching-1214.md#inspect-the-baseline-launch-without-starting-anything)
 
 ## Benchmark highlights
 
-- **Time until all eight streams showed text.** In [six cold bursts on 1214](docs/startup-1214.md), the last stream started after 2.77 and 2.87 seconds when each replica received four requests. With seven requests on one replica and one on the other, it took 4.35 seconds. The router assigned requests under varying background traffic.
+- **At 7/1, both metrics worsened.** Compared with 4/4, throughput fell 10.5% and the last stream’s first visible text arrived 1,574 ms later by median paired change. The [controlled experiment](docs/placement-1214.md) assigned requests directly to replicas. The [routed study](docs/startup-1214.md) recorded the placements chosen by the router.
 - **Throughput at eight concurrent requests.** The [1214 deployment](docs/paired-k5-1214.md) delivered **28.1% higher median node throughput** than 1017 in cold bursts with thinking off. Each request used 64,000 input and 2,048 fixed output tokens. Both the checkpoint and vLLM changed. Single-request throughput was inconclusive.
 - **Turn completion under load.** In a [separate test on 1017](results/capacity-at-latency-target/report.md#k5-against-nospec), DSpark speculative decoding with five draft tokens (K5) finished **503 of 504 turns within 30 seconds**, compared with **392 of 504** without speculation. One four-GPU engine per configuration replayed identical inputs with thinking enabled. The engine without speculation was overloaded, so the comparison includes queueing time.
 
@@ -60,7 +60,7 @@ From the repository root with Python 3.13, check the paired comparison without G
 python3 -B reproduce/verify_result_package.py results/1214-paired-k5
 ```
 
-The [full offline walkthrough](docs/1214/README.md#verify-the-report-offline) verifies all eleven result packages and rebuilds the CSV tables and SVG figures byte for byte. These checks use recorded results without running inference or rescoring answers. The [publication policy](docs/publication-policy.md) keeps raw responses, failure logs and interrupted attempts private. Public records identify the original producer code by content hash.
+The [full offline walkthrough](docs/1214/README.md#verify-the-report-offline) verifies all twelve result packages and rebuilds the CSV tables and SVG figures byte for byte. These checks use recorded results without running inference or rescoring answers. The [publication policy](docs/publication-policy.md) keeps raw responses, failure logs and interrupted attempts private. Public records identify the original producer code by content hash.
 
 <a name="run-the-harness-locally"></a>
 ## Run the benchmarks

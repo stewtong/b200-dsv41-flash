@@ -1,0 +1,39 @@
+{
+  "date_utc": "2026-12-21",
+  "model": "DeepSeek-V4.1-Flash-1214",
+  "baseline": "configs/1214/baseline.json",
+  "baseline_sha256": "b75d6271821074793bce3e3286b67cdad967e1da5562024c17161ef2984e44f7",
+  "client_sha256": "2689a6ddfca9dd06c87fc57f45f2c6b7c54ca353d7a45253e6f912848370954e",
+  "vllm": "0.35.0",
+  "hardware": "8 B200",
+  "replicas": 2,
+  "tensor_parallel": 4,
+  "route": "node-local per-replica observers",
+  "seed": 20261221,
+  "blocks": 6,
+  "input_tokens": 65536,
+  "output_tokens": 1024,
+  "warmup_output_tokens": 32,
+  "thinking": false,
+  "temperature": 0,
+  "ignore_eos": true,
+  "placement": "controlled",
+  "prefix_cache": true,
+  "driver_sha256": "3a3949b4d62f1d3bae78e35b884a33c15584af2b9a7c1b014202d8e74bb3cd4b",
+  "cache_salt": "unique per request",
+  "splits": [
+    [
+      4,
+      4
+    ],
+    [
+      5,
+      3
+    ],
+    [
+      7,
+      1
+    ]
+  ],
+  "cutoff_ms": 250
+}

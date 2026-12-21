@@ -1,12 +1,14 @@
 # The last of eight long prompts on B200 showed text after 2.77 to 4.35 seconds
 
+In the [controlled follow-up](placement-1214.md), a 5/3 split increased whole-burst output throughput by 7.2% but added 535 ms to the wait for the last stream’s first visible text. Both figures are median paired changes from 4/4 across six blocks.
+
 In six bursts of eight long prompts on DeepSeek V4.1 Flash 1214, the replica that received more requests produced the last visible start in all four uneven bursts. With four requests apiece, the two replicas produced four pairs of starts. With seven on one replica, the first two starts were close together and the remaining six came from that same busy replica.
 
 ![Six cold bursts sorted by block, showing first visible text on replica 0 in blue and replica 1 in orange](startup-routed.svg)
 
 Each point represents one request. Read time horizontally from the first dispatch in that burst. The upper row in each burst is replica 0. The lower row is replica 1.
 
-| Block | Requests on replicas 0 / 1 | Dispatch spread (ms) | First visible start (ms) | Last visible start (ms) | Gap (ms) | Output tokens/s |
+| Block | Requests on replicas 0 / 1 | Dispatch spread (ms) | First visible text on earliest stream (ms) | First visible text on last stream (ms) | Gap (ms) | Output tokens/s |
 |---|---:|---:|---:|---:|---:|---:|
 | 1 | 4 / 4 | 2.56 | 957 | 2,868 | 1,912 | 1,390 |
 | 2 | 3 / 5 | 1.32 | 907 | 3,326 | 2,419 | 1,436 |
