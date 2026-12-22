@@ -2,20 +2,15 @@
 <a name="deepseek-v41-flash-1017-on-eight-nvidia-b200-gpus"></a>
 # DeepSeek V4.1 Flash 1017 benchmarks on eight NVIDIA B200 GPUs
 
-**Inherited from 1017.** The [1214 deployment](../1214/README.md) kept two replicas with four-way tensor parallelism (`2xtp4`) and static DSpark speculative decoding with five draft tokens (K5). On [1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017), K5 met the latency target at loads where a second TP4 engine without speculation (NoSpec) missed it. The [paired 1017 and 1214 comparison](../paired-k5-1214.md) used K5 on both releases. The NoSpec comparison, layout rankings and load limits below apply only to 1017.
+I chose two four-GPU replicas for [1214](../1214/README.md) after testing four layouts on [1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017). The best layout depended on how many requests arrived together and how much of the prompt was cached.
 
-## Studies
+- [Which layout was fastest?](#layouts-in-cold-and-warm-bursts) With speculation disabled, two replicas using four-way tensor parallelism (`2xtp4`) led for one cold request from 8K through 512K input tokens. Other layouts led at higher concurrency.
+- [Could both replicas meet a 30-second deadline?](#two-tp4-replicas-met-the-latency-target-with-thinking-on) Each replica had to pass separately. Pooling requests could hide a slow replica.
+- [How many tokens did each draft step advance?](#k5-advanced-about-three-tokens-per-draft-step-on-real-text) The answer depended on the prompt and replay method.
 
-| Study | Configuration and workload | Recorded data | Checksums |
-| --- | --- | --- | --- |
-| [Capacity at a latency target](../../results/capacity-at-latency-target/report.md) | `2xtp4` K5, `2xtp4` NoSpec and `dep8` K5 with thinking on, natural output up to 4,096 tokens, two multi-turn workloads and a 30 s completion p95 target | 64 windows (46 node-level verdicts), a paired turn-level capture and two trace-replay controls, November 19 to 20, 2026 | [SHA256SUMS](../../results/capacity-at-latency-target/SHA256SUMS) |
-| [Multi-turn load](../../results/sustained-speculation-layouts/report.md) | `2xtp4` and `dep8` with K5 on and off, thinking off and 400 forced output tokens | 39 core windows and one diagnostic covering acceptance and finite-window latency | [SHA256SUMS](../../results/sustained-speculation-layouts/SHA256SUMS) |
-| [K5 validation](../../results/finalist-validation/README.md) | K5 against NoSpec on `2xtp4` in natural-stop bursts, open-loop load and a quality panel | November 8 to 9, 2026 | [SHA256SUMS](../../results/finalist-validation/SHA256SUMS) |
-| [Tuning screens](../../results/tuning-adaptation/README.md) | DSpark K5, graph capture and prefill budget against matched baselines, fixed 2,048-token output | 12 comparisons, 72 repetitions, 324 requests | [SHA256SUMS](../../results/tuning-adaptation/SHA256SUMS) |
-| [Layout comparison](../../results/fixed-comparison/README.md) | NoSpec with four layouts, 9 input lengths × 8 request counts cold and 4 lengths × 3 counts with a warm prefix | 336 combinations (288 cold, 48 warm), 1,008 repetitions, 29,508 requests | [SHA256SUMS](../../results/fixed-comparison/SHA256SUMS) |
-| [1M-input supplement](../../results/context-1m-output2048/report.md) | 1M input with 2,048 output tokens, up from 512 at 1M in the layout comparison | 44 combinations, 132 repetitions, 3,552 requests | [SHA256SUMS](../../results/context-1m-output2048/SHA256SUMS) |
+The [paired upgrade test](../paired-k5-1214.md) kept static DSpark speculation with five draft tokens (K5) on both releases. The comparison with speculation disabled (NoSpec), layout rankings and load limits here apply only to 1017.
 
-The [offline verification commands](../1214/README.md#verify-the-report-offline) check the sanitized tables and file hashes for all six studies. [vLLM issue 46910](https://github.com/vllm-project/vllm/issues/46910) tracks DSpark integration.
+[Six studies and checksums](#studies) · [Inspect the four layouts](../frozen-configurations.md) · [Back to the repository](../../README.md)
 
 ## Findings for 1017
 
@@ -66,11 +61,12 @@ With thinking on, one eight-way data- and expert-parallel engine (`dep8`) had [1
 
 The `dep8` prefix cache served 59% to 68% of W1 prompt tokens against 85.4% on `2xtp4`. Placing requests across ranks without session affinity may explain part of that gap. Attention backend, KV format, mixture-of-experts backend and sequence limits also differed. The comparison applies to complete configurations. The pass rule pooled both streams on `dep8` and required each replica to pass on `2xtp4`.
 
-## Earlier results
+<a name="earlier-results"></a>
+## How request concurrency and output length changed the rankings
 
 ### Layouts in cold and warm bursts
 
-With speculation disabled, `2xtp4` generated 1.43 to 1.58 times the next-best layout's output rate for one cold request at each input length from 8K to 512K (258 against 153 to 163 tokens/s per node at 8K). Data- and expert-parallel (DEP) layouts led at higher concurrency. The layout comparison and [1M supplement](../../results/context-1m-output2048/report.md) report burst rates for the whole eight-GPU node. Each rate divides valid output tokens by the time from first dispatch to last completion of requests sent together.
+With speculation disabled, `2xtp4` generated 1.43 to 1.58 times the next-best layout's output rate for one cold request at each input length from 8K to 512K (258 versus 163 tokens/s per node for the runner-up `2xdep4` at 8K). Data- and expert-parallel (DEP) layouts led at higher concurrency. The layout comparison and [1M supplement](../../results/context-1m-output2048/report.md) report burst rates for the whole eight-GPU node. Each rate divides valid output tokens by the time from first dispatch to last completion of requests sent together.
 
 | Input tokens | Highest tested request count where `2xtp4` led | Output tokens/s per node at 128 outstanding requests, `2xtp4` / DEP layouts |
 | ---: | ---: | --- |
@@ -105,7 +101,7 @@ In the [validation study](../../results/finalist-validation/report.md), natural-
 
 ### Multi-turn load with forced output
 
-With 400 forced output tokens and thinking off, K5 reduced completion p95 on both layouts. [Measured arrivals](../../results/sustained-speculation-layouts/tables/measured-arrivals.csv) cover one W1 arrival draw and two W2 draws. This study measured completion p95 over successful turns.
+With 400 forced output tokens and thinking off, K5 reduced completion p95 on both layouts. [Measured arrivals](../../results/sustained-speculation-layouts/tables/measured-arrivals.csv) cover one W1 arrival draw and two W2 draws. This study measured completion p95 over successful turns. [All measured turns finished](../../results/sustained-speculation-layouts/tables/cells.csv) in the windows below, including all 1,528 per configuration for W1.
 
 | Configuration | W1 completion p95 at 0.531 conversations/s | W2 completion p95 at 0.322 to 0.331 conversations/s |
 | --- | ---: | ---: |
@@ -114,7 +110,7 @@ With 400 forced output tokens and thinking off, K5 reduced completion p95 on bot
 | `dep8`, K5 | 5.36 s | 15.56 to 19.61 s |
 | `dep8`, NoSpec | 8.39 s | 27.10 to 34.04 s |
 
-Earlier versions labeled these loads 0.45 and 0.32, the generator's settings. K5 acceptance length ranged from 2.707 to 3.126. A cache-confounded client control left maximum sustainable rates unresolved. The shorter fixed outputs likely contributed to the lower W1 p95 compared with the capacity study, which allowed up to 4,096 output tokens including thinking. The prompts and client also differed.
+Earlier versions labeled these loads 0.45 and 0.32, the generator's settings. K5 acceptance length ranged from 2.707 to 3.126. A cache-confounded client control left maximum sustainable rates unresolved. The capacity study counted unfinished turns as infinitely late and allowed up to 4,096 output tokens including thinking. The prompts and client also differed, so the two studies cannot isolate how output length affected W1 latency.
 
 ## Configurations for the six earlier 1017 studies
 
@@ -126,6 +122,21 @@ Earlier versions labeled these loads 0.45 and 0.32, the generator's settings. K5
 | `dep8` | 1 | 8 | Data parallel 8, expert parallel 8 | `FLASHMLA_MEGA_ATTN_DSV41` | `fp8_ds_mla` |
 
 The studies used the pinned image `vllm/vllm-openai@sha256:aeb580d55ee3dcccd7b5c78d7871326f367bee5cfd8ca8e411c253d7983a0046` (vLLM `0.33.0rc1.dev447+ge0d00e4b8`) and model revision `1bae0e1088993b9b82de08f59de5be5a34e42170`, with a 1,048,576-token sequence limit and prefix caching. K5 used probabilistic draft sampling, block rejection and adaptive verification off. The [configuration guide](../frozen-configurations.md) covers the NoSpec layout sweep. The [capacity configuration](../../results/capacity-at-latency-target/configuration.json) and [multi-turn configuration](../../results/sustained-speculation-layouts/configuration.json) give serving arguments and CPU placement for the two load studies. The [comparison contract](../comparison-contract.md) defines burst metrics.
+
+## Studies
+
+| Study | Configuration and workload | Recorded data | Checksums |
+| --- | --- | --- | --- |
+| [Capacity at a latency target](../../results/capacity-at-latency-target/report.md) | `2xtp4` K5, `2xtp4` NoSpec and `dep8` K5 with thinking on, natural output up to 4,096 tokens, two multi-turn workloads and a 30 s completion p95 target | 64 windows (46 node-level verdicts), a paired turn-level capture and two trace-replay controls, November 19 to 20, 2026 | [SHA256SUMS](../../results/capacity-at-latency-target/SHA256SUMS) |
+| [Multi-turn load](../../results/sustained-speculation-layouts/report.md) · [Portability](../../results/sustained-speculation-layouts/PORTABILITY.md) | `2xtp4` and `dep8` with K5 on and off, thinking off and 400 forced output tokens | 39 core windows and one diagnostic covering acceptance and finite-window latency | [SHA256SUMS](../../results/sustained-speculation-layouts/SHA256SUMS) |
+| [K5 validation](../../results/finalist-validation/README.md) · [Data dictionary](../../results/finalist-validation/DATA.md) | K5 against NoSpec on `2xtp4` in natural-stop bursts, open-loop load and a quality panel | November 8 to 9, 2026 | [SHA256SUMS](../../results/finalist-validation/SHA256SUMS) |
+| [Tuning screens](../../results/tuning-adaptation/README.md) | DSpark K5, graph capture and prefill budget against matched baselines, fixed 2,048-token output | 12 comparisons, 72 repetitions, 324 requests | [SHA256SUMS](../../results/tuning-adaptation/SHA256SUMS) |
+| [Layout comparison](../../results/fixed-comparison/README.md) | NoSpec with four layouts, 9 input lengths × 8 request counts cold and 4 lengths × 3 counts with a warm prefix | 336 combinations (288 cold, 48 warm), 1,008 repetitions, 29,508 requests | [SHA256SUMS](../../results/fixed-comparison/SHA256SUMS) |
+| [1M-input supplement](../../results/context-1m-output2048/report.md) | 1M input with 2,048 output tokens, up from 512 at 1M in the layout comparison | 44 combinations, 132 repetitions, 3,552 requests | [SHA256SUMS](../../results/context-1m-output2048/SHA256SUMS) |
+
+The [offline verification commands](../1214/README.md#verify-the-report-offline) check the sanitized tables and file hashes for all six studies. [vLLM issue 46910](https://github.com/vllm-project/vllm/issues/46910) tracks DSpark integration.
+
+Each cell in the layout study combines a layout, prompt length, cache condition and request count. The [K5 validation checks](../../results/finalist-validation/REPRODUCE.md) recompute rates from recorded outcomes. The original prompts, responses and evaluator inputs are private. The public command cannot grade those answers again.
 
 ## Limits
 

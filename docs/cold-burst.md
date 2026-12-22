@@ -1,4 +1,7 @@
+<!-- register: client guide | reader: serving engineer | consumed: measure stream starts -->
 # Measure cold starts through a streaming chat endpoint
+
+[See the routed bursts](startup-1214.md) · [Compare direct placements](placement-1214.md) · [Choose another client](../reproduce/README.md)
 
 Run the Python standard-library client against a trusted Chat Completions server. Supply the server root and the model name served by that endpoint.
 
