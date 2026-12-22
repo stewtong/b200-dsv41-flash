@@ -3,11 +3,7 @@
 <a name="deepseek-v41-flash-inference-benchmarks-on-nvidia-b200"></a>
 # Serving DeepSeek V4.1 Flash on 8× B200 with vLLM
 
-I had eight NVIDIA B200s in one server and wanted a million-token context window for coding agents. Would a single eight-GPU engine answer faster, or would two replicas do better?
-
-I compared four layouts on the 1017 checkpoint. Two four-GPU replicas had the highest median output rate for one cold request at all eight input lengths from 8K to 512K tokens, with speculation off. Other layouts pulled ahead under heavier load. I kept two replicas for 1214.
-
-You can inspect the vLLM settings, run the streaming benchmarks on your own server or rebuild the charts on a laptop.
+This repository contains deployment configurations, benchmark scripts and results for DeepSeek V4.1 Flash releases 1017 and 1214. Both releases were deployed and benchmarked with vLLM on a single node with eight NVIDIA B200 GPUs. The goal was to support a 1M-token context window for coding agents.
 
 [Preview one replica](docs/launching-1214.md#inspect-the-baseline-launch-without-starting-anything) · [Compare layouts](docs/1017/README.md#layouts-in-cold-and-warm-bursts) · [Verify results offline](#verify-the-published-results)
 
