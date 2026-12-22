@@ -31,6 +31,6 @@ The following command renders the engine and router argument structure for one c
 python3 -B reproduce/launcher.py --layout 2xtp4 --image vllm/vllm-openai@sha256:aeb580d55ee3dcccd7b5c78d7871326f367bee5cfd8ca8e411c253d7983a0046 --run-id reproduction-preview --model-dir /models/DeepSeek-V4.1-Flash-1017 --cache-dir /cache/dsv41
 ```
 
-The shared measured route is streamed Chat Completions, thinking disabled, temperature and top-p 1.0, exact fixed output length, final usage and no inference retries. The [comparison contract](comparison-contract.md) defines prompt matching, excluded warmup, cold namespaces, warm conditioning, finite-burst timing and evidence acceptance. Keep placement and achieved cache-hit observations beside results; a requested concurrency value includes queued work.
+All four 1017 layouts used streamed Chat Completions with thinking disabled, temperature and top-p set to 1.0, exact fixed output length, final usage and no inference retries. The [comparison contract](comparison-contract.md) defines prompt matching, excluded warmup, cold namespaces, warm conditioning, finite-burst timing and evidence acceptance. Keep placement and achieved cache-hit observations beside results; a requested concurrency value includes queued work.
 
 The configuration records retain qualification source seals and verifier hashes. They establish the selected profiles and their retained qualification references. Fresh scored repetitions, raw metric recomputation and complete coverage remain separately verifiable outputs.

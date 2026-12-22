@@ -25,7 +25,8 @@ Both columns describe the same settings with profiling off. First text is the in
 
 [Counts and ranges](replay-1214/decision-metrics.csv) use whole bursts for concurrent output. Drift is the percentage change from the opening median to the closing median. The absolute limit was 5%. Neither single-engine numbers nor this drift test establish whole-service throughput, significance, task completion or model quality.
 
-## Why change sliding-window replay
+<a name="why-change-sliding-window-replay"></a>
+## Sliding-window replay and prefill scheduling
 
 All eight warm requests traced with Nsight Systems reported 128 input tokens outside the cache, but the scheduler issued 256 prefill tokens. On a [local prefix hit](https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/core/sched/scheduler.py#L1370-L1375), vLLM 0.35.0 [rewinds the cached prefix](https://github.com/vllm-project/vllm/blob/4cc0dd4cb95e7cbe783e2532778520cfda95b914/vllm/v1/core/sched/scheduler.py#L3785-L3803) by up to one sliding window. The diagnostic run used scheduler instrumentation. Both links point to the upstream source without that instrumentation. This model uses 128 tokens. The trace classifier expected only the uncached count. The [diagnostic records](../results/1214-profile-controls/diagnostics.json) preserve its eight unclassified labels.
 
@@ -33,9 +34,10 @@ At 192K warm input, the median union of GPU prefill intervals before first text 
 
 We used one four-GPU engine on an eight-B200 host. During profiling the other engine served traffic. The separate replay test restricted traffic. All measured arms used DeepSeek V4.1 Flash 1214, tensor parallelism across four GPUs, vLLM 0.35.0, five draft tokens, CPU Engram offload, FP8 KV cache, prefix caching, 64 sequences, 8,192 tokens per batch and a combined input and output limit of 1,048,576. The host reported driver 580.173.02 and CUDA driver API 13.0. The engine used GPUs 4 to 7, CPUs 8 to 79 and 88 to 159, and the FlashInfer sparse MLA backend. [Recorded model, image and schedule](../results/1214-profile-controls/core/A0/study.json). The [earlier Engram comparison](single-stream-tuning.md) used its own controls.
 
-### The traces explain the experiment and have no weight in the score
+<a name="the-traces-explain-the-experiment-and-have-no-weight-in-the-score"></a>
+### Trace evidence and scoring exclusions
 
-The [two uninstrumented controls](../results/1214-profile-controls/controls.json) around the profiling run showed a maximum absolute drift of 3.27% across eight metrics. They account for 666 observations and 300 separate primes. The diagnostic engine used Nsight Systems 2026.5.2.448 with one off request and four traced requests per case. Ten diagnostic primes ran outside the capture intervals. K means 1,000 input tokens. All numbers in the table are milliseconds. The traced columns show medians.
+The traces document scheduling behavior and do not contribute to the performance score. The [two uninstrumented controls](../results/1214-profile-controls/controls.json) around the profiling run showed a maximum absolute drift of 3.27% across eight metrics. They account for 666 observations and 300 separate primes. The diagnostic engine used Nsight Systems 2026.5.2.448 with one off request and four traced requests per case. Ten diagnostic primes ran outside the capture intervals. K means 1,000 input tokens. All numbers in the table are milliseconds. The traced columns show medians.
 
 | Input / output | First text off | First text traced | End off | End traced |
 |---|---:|---:|---:|---:|
@@ -46,9 +48,10 @@ The [two uninstrumented controls](../results/1214-profile-controls/controls.json
 
 The first traced 8K request took about 2,464 ms to first text. We kept it in the [ranges](replay-1214/capture-timings.csv). Different prompts and speculative acceptance can affect completion. One off request per case cannot estimate profiler overhead reliably. Every report warned of possible CUDA or NVTX event loss despite the four-rank checks. The portable summary preserves the warnings. Its `coverage_checks_pass` flag checks step joins, matching rank and launch counts and the absence of confirmed event loss. The verifier also checks that the verification steps and accepted drafts, plus the initial token, can account for the output length. The final step can exceed the output limit. These checks cannot establish that every speculative token reached the client or that asynchronous work finished inside the trace. Raw traces and SQL databases stay private.
 
-Each cold 64K request used seven prefill chunks of 8,192 and one of 6,656. Those 32 chunks matched configured graph sizes. We found no case for changing the grid there. Overlapping kernels and fused collectives make it hard to assign savings to sparse attention or expert matrix multiplication. We deferred Nsight Compute because we lacked a validated reference for an isolated dispatch with the same routing, scales and dependent launches. These observations establish neither hardware saturation nor recoverable time.
+Each of four traced cold 64K requests used seven prefill chunks of 8,192 tokens and one of 6,656. All 32 chunks matched configured graph sizes, so the grid stayed unchanged. Overlapping kernels and fused collectives make it hard to assign savings to sparse attention or expert matrix multiplication. We deferred Nsight Compute because we lacked a validated reference for an isolated dispatch with the same routing, scales and dependent launches. These observations establish neither hardware saturation nor recoverable time.
 
-## Which requests count
+<a name="which-requests-count"></a>
+## Request eligibility
 
 For each profiling control, 320 fixed-output requests in 120 bursts and ten separate cold retrievals were timed. Three other calls qualified the engine. Each of 150 warm requests had a separate one-token prime. Each supplemental request uses 1,024,000 input tokens and generates 128 output tokens. It checks three planted values on the first line only. The qualification tests covered 1,024,032 and 1,048,448 input tokens with 128 tokens reserved for output, then an independent 8,000-token completion. The 1,048,448-token qualification plus its reservation reaches the combined ceiling exactly. It generated nine tokens. A single request does not establish concurrency at that length.
 
@@ -77,7 +80,8 @@ Each run contributed 320 timed core requests, three qualification requests and t
 
 [Recompute the decision](../reproduce/replay_window1214.py) from all three runs. Earlier attempts stopped at the recovery threshold of four waiting requests. One finished the core and eight retrievals before stopping. We excluded every interrupted attempt in full.
 
-### Operational lessons
+<a name="operational-lessons"></a>
+### Validation and recovery
 
 - Verify returned tool values even after HTTP success. The keyed tool continuation check failed on each of the first two pre-switch attempts. Both checks passed on the third attempt. After restoration, only the keyed tool continuation check failed on the first attempt. All nine restoration checks passed on retry. Similar failures occurred during an earlier private qualification and after profiling. The cause remains unresolved.
 - Require both controls, all ten long retrievals, stable worker identity, measured cache counts and a traffic ledger with no foreign requests. Recovery takes priority over any remaining measurements.

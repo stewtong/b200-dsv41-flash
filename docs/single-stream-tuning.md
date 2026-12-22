@@ -3,7 +3,9 @@
 
 **Measured on 1214** · [1214 benchmark report](1214/README.md)
 
-Moving Engram to GPU memory reduced reported key/value cache capacity by 73.7%, from 38.34 million to 10.09 million tokens. The speed comparison was **inconclusive**. On one engine at 64K input and 2,048 output, single-stream median cold decode was 10.21% higher than the opening control and 8.22% higher than the closing control. Median paired changes were +0.43% and −2.18%. The target required 10% against each.
+Moving Engram from CPU to GPU reduced reported key/value cache capacity by 73.7%, from 38.34 million to 10.09 million tokens. Control drift made the speed comparison **inconclusive**. On one engine with 64K input and 2,048 output tokens, the median cold single-stream decode rate was 10.21% higher than the opening control and 8.22% higher than the closing control. Only the comparison with the opening control met the 10% decode target.
+
+For matched bursts, the median percentage change in decode rate was +0.43% against the opening control and −2.18% against the closing control. This calculation compares each pair of bursts before taking the median.
 
 One 1214 engine used four B200s on an eight-GPU host while the other served traffic. The original (A0) and restored (A1) settings used Engram CPU offload. The candidate (E1) changed only `--engram-config` to `{"cpu_offload":false}`. All three used vLLM 0.35.0 with five speculative draft tokens. The [observed settings](../results/1214-single-stream/profiles.json) include the candidate's recorded startup interval of 1,588.8 seconds. Comparable control startup intervals and exact memory peaks are unavailable.
 

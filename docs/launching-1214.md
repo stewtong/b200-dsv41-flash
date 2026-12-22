@@ -101,7 +101,7 @@ With Python 3.12 or later, run the tests from the repository root to try the rep
 python3 -B -m unittest discover -s tests -p 'test_chat_replay1214.py'
 ```
 
-For your own recorded data, set `PACKAGE` to an export named `1214-single-stream` outside `results/`, containing `chat.json`, `analysis.json` and `SHA256SUMS`. The [verifier](../reproduce/verify_result_package.py) treats a directory under `results/` as the published format even when the name matches. The verifier checks file coverage and recalculates the report from the recorded observations. These commands only read local data.
+For a separate Chat export, set `PACKAGE` to a directory named `1214-single-stream` outside `results/`. Include `chat.json`, `analysis.json` and `SHA256SUMS`. Under `results/`, the [verifier](../reproduce/verify_result_package.py) expects the published package format even if the Chat export has the same directory name. It checks file coverage and recalculates the report from the recorded observations. These commands only read local data.
 
 ```sh
 set -eu

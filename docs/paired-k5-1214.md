@@ -3,11 +3,12 @@
 
 **Paired 1017 and 1214 comparison** · [1214 benchmark report](1214/README.md) · [1017 studies](1017/README.md)
 
-On one eight-B200 node, routed Fast bursts delivered a median **1,823 output tokens/s on 1214 versus 1,423 on 1017** for eight concurrent requests with 64,000 input and 2,048 fixed output tokens each. At one request the repeats disagreed. These fixed-length bursts did not grade repetition.
+On one eight-B200 node, routed Fast bursts delivered a median **1,823 output tokens/s on 1214 versus 1,423 on 1017** for eight concurrent requests with 64,000 input and 2,048 fixed output tokens each. Single-request throughput varied across repetitions, leaving the comparison inconclusive. These fixed-length bursts did not grade repetition.
 
 Both deployments used two tensor-parallel engines with four GPUs each (TP4) and DSpark speculative decoding with five draft tokens (K5). Each used FP8 key/value (KV) cache and Engram CPU offload. The checkpoint and runtime changed together. We ran 1214 on vLLM 0.35.0 first (`C_before`), then 1017 on `0.33.0rc1.dev447+ge0d00e4b8` (`A`), then repeated fixed-output cases on 1214 (`C_restore`). The return measures drift. Time and release effects cannot be separated. See the [configuration pins](../configs/1214/releases.json).
 
-## More concurrency changed the result
+<a name="more-concurrency-changed-the-result"></a>
+## Single-request and eight-request throughput
 
 | Cold 64K input, 2,048 output | 1017 | 1214 | 1214 return |
 |---|---:|---:|---:|
@@ -16,9 +17,9 @@ Both deployments used two tensor-parallel engines with four GPUs each (TP4) and 
 | Eight requests, first visible text, s | 2.000 | 1.483 | 1.444 |
 | Eight requests, completion, s | 11.146 | 8.012 | 7.936 |
 
-Each value is the median of three bursts. For latency, first take the median across requests from dispatch to the indicated event. For throughput, divide total output by the time from earliest dispatch to last completion. The change compares medians. At width eight all three throughput ratios favored 1214 and each return was within 5%. One return each for completion and decode drifted beyond 5%. Decode ms/token estimates the time from first to last visible event divided by 2,047. [Ranges, ratios and drift](../results/1214-paired-k5/guardrails.csv) · [Individual bursts](../results/1214-paired-k5/fixed.csv)
+Each value is the median of three bursts. For latency, first take the median across requests from dispatch to the indicated event. For throughput, divide total output by the time from earliest dispatch to last completion. The change compares medians. All three eight-request pairs favored 1214 on throughput. When the eight-request bursts were repeated on 1214, all three throughput measurements stayed within 5% of their initial 1214 values. At that concurrency, one completion time and one decode time drifted by more than 5%. Decode ms/token estimates the time from first to last visible event divided by 2,047. [Ranges, ratios and drift](../results/1214-paired-k5/guardrails.csv) · [Individual bursts](../results/1214-paired-k5/fixed.csv)
 
-All [120 groups](../results/1214-paired-k5/coverage.csv) account for 27,934 scheduled requests, including one failure. Four opening 8K blocks reused prefixes. Drop matching orders 1, 2, 13 and 14 across stages for cold comparisons. Two fixed and four natural repetitions remain per 8K case. The three-pair screen is unavailable there. The per-stage usable column records individual eligibility. The [median table](../results/1214-paired-k5/medians.csv) applies the shared exclusions. Short natural output can distort token rates. In [mixed 60-second windows](../results/1214-paired-k5/mixed.csv) count correct tasks finished by the window end and within one or five seconds of either scheduled arrival or dispatch. The former includes client waiting.
+All [120 groups](../results/1214-paired-k5/coverage.csv) account for 27,934 scheduled requests, including one failure. Four opening 8K blocks reused prefixes. Drop matching orders 1, 2, 13 and 14 across stages for cold comparisons. Each 8K case retains four natural repetitions and only two fixed repetitions, too few for the three-pair fixed-output screen. The per-stage usable column records individual eligibility. The [median table](../results/1214-paired-k5/medians.csv) applies the shared exclusions. Short natural output can distort token rates. In [mixed 60-second windows](../results/1214-paired-k5/mixed.csv) count correct tasks finished by the window end and within one or five seconds of either scheduled arrival or dispatch. The former includes client waiting.
 
 ## Four warm case medians were 22 to 41 ms slower on 1214
 

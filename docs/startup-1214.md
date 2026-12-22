@@ -2,7 +2,7 @@
 
 In the [controlled follow-up](placement-1214.md), a 5/3 split increased whole-burst output throughput by 7.2% but added 535 ms to the wait for the last stream’s first visible text. Both figures are median paired changes from 4/4 across six blocks.
 
-In six bursts of eight long prompts on DeepSeek V4.1 Flash 1214, the replica that received more requests produced the last visible start in all four uneven bursts. With four requests apiece, the two replicas produced four pairs of starts. With seven on one replica, the first two starts were close together and the remaining six came from that same busy replica.
+In six bursts of eight long prompts on DeepSeek V4.1 Flash 1214, the replica that received more requests produced the last visible start in all four uneven bursts. In each of the two balanced bursts, the eight streams started in four pairs. With seven on one replica, the first two starts were close together and the remaining six came from that same busy replica.
 
 ![Six cold bursts sorted by block, showing first visible text on replica 0 in blue and replica 1 in orange](startup-routed.svg)
 
@@ -50,4 +50,4 @@ python3 -B reproduce/startup_report.py --svg routed.svg
 
 The scorer selects the fixed `64000-c8` rows in `C_before` and `C_restore` from [coverage](../results/1214-paired-k5/coverage.csv) and joins [observations](../results/1214-paired-k5/observations.csv) by stage and order. Each dot shows a stream's first nonempty content relative to the earliest dispatch in its burst. Vertical offsets separate nearby dots. The chart uses the client clock. Server generation can precede visible text.
 
-Sort the eight starts in each burst and subtract consecutive timestamps before rounding. Gaps after starts 1, 3 and 5 ranged from 11 to 57 ms. The other gaps ranged from 476 to 542 ms. This describes the observed data. The scorer reports every gap for new workloads.
+Sort the eight starts in each burst and subtract consecutive timestamps before rounding. In the six original paired K5 bursts, gaps after starts 1, 3 and 5 ranged from 11 to 57 ms. The other gaps ranged from 476 to 542 ms. The scorer reports every gap for new workloads.
