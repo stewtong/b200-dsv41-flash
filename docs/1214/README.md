@@ -6,9 +6,9 @@ This repository contains [deployment configurations](../../configs/), [benchmark
 
 The 1214 deployment ran vLLM 0.35.0 with two four-GPU replicas. It kept the layout from the [1017 benchmarks](../1017/README.md), with four-way tensor parallelism (TP4) on each replica. The [1214 configuration](../../configs/1214/baseline.json) allows 1,048,576 tokens per request, including both input and output.
 
-- [Interactive and batch traffic](#concurrency-and-batching-benchmarks). With 36 batch jobs outstanding, interactive users waited longer for the first visible text. Other traffic overlapped every test window.
+- [Interactive and batch traffic](#concurrency-and-batching-benchmarks). For one user with a fresh 65,536-token prompt, median time to first visible text rose with 36 batch jobs outstanding. Background traffic varied across windows.
 - [1017 and 1214 throughput](#the-1214-deployment-delivered-more-output-at-eight-concurrent-requests). With eight concurrent requests of 64,000 input and 2,048 output tokens each, median aggregate output rate was 28.1% higher on 1214 than on 1017 in cold bursts. Both the model and vLLM changed.
-- [Long prompts and prefix caching](#first-text-arrived-sooner-in-the-warm-512k-trials). The single-request latency chart covers cold inputs up to 1,024,000 tokens and warm inputs up to 512,000. These tests did not establish how many million-token requests the node could serve concurrently.
+- [Long prompts and prefix caching](#first-text-arrived-sooner-in-the-warm-512k-trials). The single-request latency chart for one four-GPU replica covers cold inputs up to 1,024,000 tokens and warm inputs up to 512,000. These measurements do not establish capacity for concurrent million-token requests.
 
 [Preview one replica](../launching-1214.md#inspect-the-baseline-launch-without-starting-anything) · [Verify the report offline](#verify-the-report-offline) · [Compare 1017 layouts](../1017/README.md) · [Repository guide](../../README.md)
 
@@ -22,11 +22,11 @@ Each replica used K5, an FP8 key/value (KV) cache, CPU Engram offload, prefix ca
 
 ### Concurrency and batching benchmarks
 
-For one user with a fresh 65,536-token prompt, median time to first visible text was **0.95 seconds** with interactive traffic alone and **3.17 seconds** with 36 batch jobs outstanding. Both workloads ran on the two replicas. Other traffic overlapped every window.
+For one user with a fresh 65,536-token prompt, median time to first visible text was **0.95 seconds** without the batch workload and **3.17 seconds** with 36 batch jobs outstanding. Both workloads ran on the two replicas. Background traffic overlapped [all 40 windows](../../results/1214-mixed-load/windows.csv), including the controls.
 
-Each 90-second interactive window had four arrivals of one or four simultaneous requests. The four prompt conditions covered fresh and primed prompts at 8,192 and 65,536 tokens. Within each of eight randomized blocks, we averaged the percentage increases in wait across all four conditions with equal weights. The median of these block averages was **+581% for one user and +409% for four** relative to interactive traffic alone.
+Each 90-second interactive window had four arrivals of one or four simultaneous requests. The four prompt conditions covered fresh and primed prompts at 8,192 and 65,536 tokens. Within each of eight randomized blocks, we averaged the percentage changes in wait across all four conditions with equal weights. The median of these block averages was **+581% for one user and +409% for four** relative to the windows without the batch workload.
 
-Relative to batch traffic alone, the median paired drop in completed batch output tokens per second was **2.08% with one interactive user and 2.18% with four**. [Mixed-load analysis](../mixed-load-1214.md) · [Block data](../../results/1214-mixed-load/blocks.csv) · [Repeat the test](../mixed-load.md)
+We paired each mixed window with a batch window that had no interactive test requests. The median drop in completed batch output tokens per second was **2.08% with one interactive user and 2.18% with four**. [Mixed-load analysis](../mixed-load-1214.md) · [Block data](../../results/1214-mixed-load/blocks.csv) · [Repeat the test](../mixed-load.md)
 
 | How requests reached the replicas | What happened | Evidence |
 |---|---|---|
