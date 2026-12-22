@@ -31,7 +31,9 @@ On a single four-GPU engine, the adaptive run’s median paired throughput was *
 
 At eight requests, median time to first visible text fell from 2.000 to 1.483 seconds and median completion time fell from 11.146 to 8.012 seconds. For each latency, we timed each request from its own dispatch, took the median across eight requests, then took the median across three bursts. Throughput uses the whole burst, from the first dispatch to the last completion. The warm comparison below used a different workload.
 
-![At width eight, all six 1214 bursts across the opening and restored runs outpaced the three 1017 bursts. At width one the ranges overlap.](figures/throughput.svg)
+![At eight concurrent requests, all six 1214 bursts recorded higher aggregate output throughput than all three 1017 bursts. At one request the ranges overlapped.](figures/throughput.svg)
+
+[Full-size throughput chart](figures/throughput.svg) · The rows show the initial 1214 run (`C_before`), the 1017 baseline (`A`) and the 1214 repeat (`C_restore`). In all six eight-request bursts on 1214, the [replica counters](../../results/1214-startup/historical-counts.csv) recorded five completions on replica 0 and three on replica 1.
 
 | Run order | One request, tokens/s | Eight requests, total tokens/s |
 |---|---:|---:|
@@ -66,7 +68,9 @@ The 14 windows covered ten load settings. Each engine had to meet p95 limits of 
 
 Each pair below shows the median of ten single-request bursts on one 1214 engine. The first value is the original CPU-offload baseline (A0). The second is the restored baseline (A1) after a test with Engram on the GPU. Both runs used 1214. K means 1,000.
 
-![Opening and restored medians for first text, decode and end-to-end rate. Median warm first text stays below 125 ms through 512K in these controls.](figures/latency.svg)
+![Median time to first text, decode rate and end-to-end throughput for the original and restored controls. The first-text scales span 0 to 13,000 ms cold and 0 to 150 ms warm. Warm medians stayed below 125 ms through 512K input.](figures/latency.svg)
+
+[Full-size single-request chart](figures/latency.svg) · [Minimum, median and maximum by setting](figures/latency.csv)
 
 | Cache and input / output tokens | First text, ms | Decode, tokens/s | End to end, tokens/s |
 |---|---:|---:|---:|
@@ -88,7 +92,9 @@ Time to first text runs from dispatch to the first visible content. Decode divid
 
 **Measured on 1214.** Keep CPU offload. Moving Engram to GPU memory reduced reported KV capacity by 73.7%. With Engram on the GPU (E1), cold 64K decode improved 10.21% over the opening baseline and 8.22% over the restored baseline. The target required 10% against both. Warm 192K first text drifted 9.46% between controls, beyond the 5% limit. The speed comparison was inconclusive.
 
-![GPU residency reduced the reported cache from 38.34 million tokens to 10.09 million.](../../results/1214-single-stream/engram.svg)
+![First-text latency, decode rate, throughput and KV capacity for three Engram settings. GPU-resident Engram reduced reported KV capacity by 73.7% from the initial CPU control.](../../results/1214-single-stream/engram.svg)
+
+[Full-size Engram comparison](../../results/1214-single-stream/engram.svg)
 
 | One engine, ten bursts per timing | CPU A0 | GPU E1 | CPU A1 |
 |---|---:|---:|---:|
@@ -102,7 +108,9 @@ The [Engram study](../single-stream-tuning.md) counts 999 observations, includin
 
 **Measured on 1214.** [Nsight Systems](../../results/1214-profile-controls/diagnostics.json) recorded four traces per case with one unprofiled diagnostic request per case. All 32 cold 64K prefill steps matched configured graph sizes. The eight warm traces each had 128 uncached tokens and 256 scheduled tokens. The scheduler can revisit one 128-token sliding window. All 16 traces warned of possible event loss. No Nsight Compute measurement establishes saturation or isolates savings in sparse attention.
 
-![The eight scored metrics stayed inside the control drift limit around profiling.](../replay-1214/controls.svg)
+![Medians and ranges across ten bursts per control. All eight medians stayed within the 5% drift limit before and after profiling.](../replay-1214/controls.svg)
+
+[Full-size profiling controls](../replay-1214/controls.svg)
 
 | Unprofiled medians, ten bursts each | Before | Restored |
 |---|---:|---:|
@@ -116,7 +124,9 @@ Absolute drift across the [eight scored control metrics](../../results/1214-prof
 
 **Measured on 1214.** Keep bounded replay. In a separate experiment without profiling (W9), we measured the same 1214 engine with replay enabled (A0), disabled (W1) and restored (A1). Disabling replay needed to cut warm 192K time to first text by 10% against both baselines. Five of eight metrics crossed a loss limit against at least one control. Warm first text drifted 8.34% between controls against a 5% limit, making the comparison **inconclusive**.
 
-![Cold first text took longer with bounded replay disabled. The warm controls drifted too far to establish a causal change.](../replay-1214/prefix-replay.svg)
+![Medians and ranges across ten bursts per setting with bounded replay on, off and restored. Cold 64K first text took longer with replay off. Warm 192K control drift reached 8.34%, above the 5% limit, so the comparison was inconclusive.](../replay-1214/prefix-replay.svg)
+
+[Full-size bounded replay comparison](../replay-1214/prefix-replay.svg)
 
 | Ten bursts each, one engine | On A0 | Off W1 | Restored A1 |
 |---|---:|---:|---:|

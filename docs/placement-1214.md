@@ -12,7 +12,9 @@ We timed each burst from the earliest dispatch until the last of the eight strea
 
 The 5/3 split increased throughput in four of six blocks and lengthened the wait in five. The replica assigned more prompts delivered the last stream's first visible text in all 12 uneven bursts. We computed each change within a block before taking the median, so subtracting the column medians gives a different number.
 
-![First visible text for every request in six matched blocks, with one row for each split and separate dots for each replica](placement-1214.svg)
+![With a 5/3 split, the last stream showed its first text later than with 4/4 in five blocks and 174 ms earlier in block 6.](placement-1214.svg)
+
+[Full-size placement timelines](placement-1214.svg)
 
 The figure lists replica 0 first and replica 1 second. Each dot marks first visible text for one request. In block 1, the 4/4 split produced four pairs. Replica 0 handled the last two starts at 5/3 and the last six at 7/1.
 

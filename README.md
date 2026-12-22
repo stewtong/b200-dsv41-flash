@@ -9,7 +9,7 @@ This repository contains deployment configurations, benchmark scripts and result
 
 <a name="deployment-decisions"></a>
 
-![One server with two four-GPU engines. A router chooses a replica for each request. The placement test sends requests directly to each engine.](docs/serving-layout.svg)
+![The router sends interactive and batch requests to two four-GPU replicas (TP4) on one eight-GPU server. The placement test sends requests directly to replicas 0 and 1.](docs/serving-layout.svg)
 
 The 1214 deployment used two four-GPU replicas running **vLLM 0.35.0**. Each replica used four-way tensor parallelism (TP4), fixed DSpark speculation with five draft tokens (K5), CPU Engram offload, an FP8 KV cache, prefix caching and bounded replay. The [1214 configuration](configs/1214/baseline.json) allows **1,048,576 tokens per request**, including output. The [launcher](docs/launching-1214.md) prints a command for one engine. The second endpoint and router require separate setup.
 

@@ -79,6 +79,8 @@ The [layout comparison](../../results/fixed-comparison/README.md) tested 1 to 12
 
 ![Cold burst output tokens per second per node by layout, input length and outstanding requests. DEP layouts led at 128 requests from 8K to 512K input.](../../results/fixed-comparison/report/cold-burst-rate.png)
 
+[Full-size cold throughput chart](../../results/fixed-comparison/report/cold-burst-rate.png)
+
 With 32 outstanding 128K-input requests, first output on `2xtp4` took 19.2 s against 4.6 to 4.7 s on the DEP layouts (median of three per-repetition medians). Reusing a cached prefix changed the ranking. At 32 outstanding requests and 128K to 512K input, `2xtp4` had the highest warm output throughput (3,385 to 4,167 tokens/s per node across layouts) and the slowest first output (about 0.9 to 1.4 s against 0.26 to 0.52 s).
 
 <a name="k5-validation-with-thinking-off"></a>
@@ -86,7 +88,7 @@ With 32 outstanding 128K-input requests, first output on `2xtp4` took 19.2 s aga
 
 Fast disables thinking. Think enables it. The [higher mixed load](../../results/finalist-validation/report.md#fixed-offered-traffic-constrains-completed-task-throughput) combined four Fast and two Think requests per second for two 60-second windows. A separate control ran four Fast requests per second for one 60-second window.
 
-In each mixed window at six requests per second, a correct answer counted toward the one-second result only if it finished within one second of dispatch and before the window closed.
+In each mixed window at six requests per second, a correct answer counted toward the [one-second request rate](../../results/finalist-validation/figures/task-rates.png) only if it finished within one second of dispatch and before the window closed.
 
 | Measurement on `2xtp4` | K5 / NoSpec |
 | --- | --- |

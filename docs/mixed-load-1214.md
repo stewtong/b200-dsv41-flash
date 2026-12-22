@@ -17,7 +17,9 @@ Each 90-second interactive window had four arrivals, each with one or four concu
 
 We verified the cache hit count on every primed request. For one user at 65,536 input tokens, priming reduced the extra delay from batch work in four blocks and increased it in four. The median paired difference was **29 ms more delay with priming** (fresh minus primed, −29 ms, range −3,459 to +2,348 ms).
 
-![Per-block change in time to first visible text at 65,536 tokens, one user. Four comparisons favor priming and four favor fresh prompts.](mixed-load-1214.svg)
+![For one user at 65,536 input tokens, priming reduced the extra wait from 36 batch jobs in four blocks and increased it in four.](mixed-load-1214.svg)
+
+[Full-size mixed-load chart](mixed-load-1214.svg)
 
 Wait starts at client dispatch and ends at the first nonempty content delta. Role and reasoning events do not count. For groups of four, take the median of the four waits at each arrival. The [block table](../results/1214-mixed-load/blocks.csv) also reports time from earliest dispatch until everyone sees text. For four fresh long prompts under load, the median of that last-stream measure was 3,307 ms.
 

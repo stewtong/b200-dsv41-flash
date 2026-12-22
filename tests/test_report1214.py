@@ -55,6 +55,22 @@ class TestReport(unittest.TestCase):
         self.assertEqual({r["arm"] for r in controls}, {"A0", "A1"})
         self.assertEqual({r["bursts"] for r in controls}, {"10"})
 
+    def test_first_text_scales_match_medians(self):
+        svg = ET.parse(FIGURES / "latency.svg")
+        labels = svg.findall(".//{*}text")
+        x = next(node.get("x") for node in labels if node.text == "First text (ms)")
+        with (FIGURES / "latency.csv").open() as stream:
+            rows = [r for r in csv.DictReader(stream) if r["metric"] == "first_ms"]
+        rects = [rect for rect in svg.findall(".//{*}rect") if rect.get("x") == x]
+        self.assertEqual(len(rows), 18)
+        self.assertEqual(len(rects), 2 * len(rows))
+        ceilings = {"cold": 13000, "warm": 150}
+        for ceiling in ceilings.values():
+            self.assertIn(f"0 to {ceiling:,}", [label.text for label in labels])
+        for track, bar, row in zip(rects[::2], rects[1::2], rows, strict=True):
+            expected = float(track.get("width")) * float(row["median"]) / ceilings[row["cache"]]
+            self.assertAlmostEqual(float(bar.get("width")), expected, places=2)
+
     def test_refuses_overwrite_and_nested_output(self):
         self.dest.mkdir()
         keep = self.dest / "latency.svg"
