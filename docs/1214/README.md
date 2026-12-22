@@ -2,30 +2,42 @@
 <a name="deepseek-v41-flash-1214-on-eight-b200s"></a>
 # DeepSeek V4.1 Flash 1214 benchmarks on eight NVIDIA B200 GPUs
 
-For one user with a fresh 65,536-token prompt, median time to first visible text was **0.95 seconds** with interactive traffic alone and **3.17 seconds** with 36 batch jobs outstanding. We ran both workloads on two four-GPU replicas serving 1214 with vLLM 0.35.0.
+This repository contains [deployment configurations](../../configs/), [benchmark scripts](../../reproduce/README.md) and [results](../../results/) for DeepSeek V4.1 Flash releases 1017 and 1214. The goal was to serve coding agents with a million-token context window using vLLM on a single node with eight NVIDIA B200 GPUs.
+
+The 1214 deployment ran vLLM 0.35.0 with two four-GPU replicas. It kept the layout from the [1017 benchmarks](../1017/README.md), with four-way tensor parallelism (TP4) on each replica. The [1214 configuration](../../configs/1214/baseline.json) allows 1,048,576 tokens per request, including both input and output.
+
+- [Interactive and batch traffic](#concurrency-and-batching-benchmarks). With 36 batch jobs outstanding, interactive users waited longer for the first visible text. Other traffic overlapped every test window.
+- [1017 and 1214 throughput](#the-1214-deployment-delivered-more-output-at-eight-concurrent-requests). With eight concurrent requests of 64,000 input and 2,048 output tokens each, median aggregate output rate was 28.1% higher on 1214 than on 1017 in cold bursts. Both the model and vLLM changed.
+- [Long prompts and prefix caching](#first-text-arrived-sooner-in-the-warm-512k-trials). The single-request latency chart covers cold inputs up to 1,024,000 tokens and warm inputs up to 512,000. These tests did not establish how many million-token requests the node could serve concurrently.
 
 [Preview one replica](../launching-1214.md#inspect-the-baseline-launch-without-starting-anything) · [Verify the report offline](#verify-the-report-offline) · [Compare 1017 layouts](../1017/README.md) · [Repository guide](../../README.md)
 
-## Concurrency and batching benchmarks
+## Deployment settings for 1214
+
+The [1017 capacity study](../../results/capacity-at-latency-target/report.md) informed the choice of TP4 and fixed DSpark speculative decoding with five draft tokens (K5). On 1017, K5 met the latency target at loads where decoding without speculation missed it. The 1214 tests did not rank layouts or scheduler settings. The gain from K5 over decoding without speculation remains unmeasured on 1214.
+
+Each replica used K5, an FP8 key/value (KV) cache, CPU Engram offload, prefix caching and bounded replay. Chunked prefill had an 8,192-token batch budget. The single-engine tests used four GPUs on the same eight-GPU node. Performance on a standalone four-GPU host remains unknown.
+
+## Findings for 1214
+
+### Concurrency and batching benchmarks
+
+For one user with a fresh 65,536-token prompt, median time to first visible text was **0.95 seconds** with interactive traffic alone and **3.17 seconds** with 36 batch jobs outstanding. Both workloads ran on the two replicas. Other traffic overlapped every window.
 
 Each 90-second interactive window had four arrivals of one or four simultaneous requests. The four prompt conditions covered fresh and primed prompts at 8,192 and 65,536 tokens. Within each of eight randomized blocks, we averaged the percentage increases in wait across all four conditions with equal weights. The median of these block averages was **+581% for one user and +409% for four** relative to interactive traffic alone.
 
-Relative to batch traffic alone, completed batch output tokens per second fell **2.08% and 2.18%**, respectively, by median paired change. Other traffic overlapped every window. [Mixed-load analysis](../mixed-load-1214.md) · [Block data](../../results/1214-mixed-load/blocks.csv) · [Repeat the test](../mixed-load.md)
+Relative to batch traffic alone, the median paired drop in completed batch output tokens per second was **2.08% with one interactive user and 2.18% with four**. [Mixed-load analysis](../mixed-load-1214.md) · [Block data](../../results/1214-mixed-load/blocks.csv) · [Repeat the test](../mixed-load.md)
 
 | How requests reached the replicas | What happened | Evidence |
 |---|---|---|
 | Through the router | In each of the six original bursts, eight streams first showed text in groups of 2, 2, 2, 1 and 1. The counters show a 5/3 split without identifying each request’s destination. | [Startup timelines](../startup-1214.md#all-six-original-bursts-split-five-to-three) · [Counts](../../results/1214-startup/historical-counts.csv) |
 | Assigned directly | Moving from 4/4 to 5/3 increased throughput by 7.2% and delayed the last stream’s first visible text by 535 ms. These are median paired changes in six matched blocks with overlapping traffic. | [Placement study](../placement-1214.md) · [Burst data](../../results/1214-placement/bursts.csv) |
 
-**Inherited from 1017.** The [capacity study](../../results/capacity-at-latency-target/report.md) informed four-way tensor parallelism (TP4) and static DSpark with five draft tokens (K5). K5 met the latency target at loads where decoding without speculation missed it. See the [six earlier studies](../1017/README.md) for the layout comparisons. These studies do not rank layouts or scheduler settings on 1214. They also leave the gain from K5 over decoding without speculation unmeasured on 1214.
-
-**Measured on 1214.** Each [engine](../../configs/1214/baseline.json) used vLLM 0.35.0, K5, FP8 key/value (KV) cache, CPU Engram offload, prefix caching and bounded replay. Chunked prefill had an 8,192-token batch budget. The limit of 1,048,576 tokens includes input and output. The single-engine tests used four GPUs on the same eight-GPU host. Performance on a standalone four-GPU host remains unknown.
-
-## Adaptive K5 missed the 5% throughput target at 16 concurrent requests
+### Adaptive K5 missed the 5% throughput target at 16 concurrent requests
 
 On a single four-GPU engine, the adaptive run’s median paired throughput was **0.80% higher** than the opening fixed K5 run and **0.03% lower** than the restored run. The two fixed runs differed by 0.90%. It won five of five pairs against the first control and two of five against the second. The model accepted over 99.6% of verified draft tokens on this [synthetic counting task](../adaptive-verification-1214.md).
 
-## The 1214 deployment delivered more output at eight concurrent requests
+### The 1214 deployment delivered more output at eight concurrent requests
 
 **[Paired 1017 and 1214 comparison](../paired-k5-1214.md).** For cold Fast bursts on two TP4 engines, 1214 delivered **28.1% more output tokens/s** at eight concurrent requests. At one request the direction varied across repeats. Each request used 64,000 input tokens and generated exactly 2,048. Both the model and vLLM changed. We cannot isolate a weights effect.
 
@@ -48,7 +60,7 @@ Bars show medians and whiskers span three bursts. Divide all output tokens by el
 Across [120 groups](../../results/1214-paired-k5/coverage.csv), 27,933 of 27,934 requests finished. The cold comparisons exclude matching 8K orders 1, 2, 13 and 14 because of prefix reuse. The 64K comparison keeps all three bursts per setting. The [mixed windows](../../results/1214-paired-k5/mixed.csv) count correct tasks before a deadline and include a separate measure of client waiting.
 
 <a name="warm-first-text-and-synthetic-repetition-both-increased"></a>
-### Warm request latency and synthetic repetition
+#### Warm request latency and synthetic repetition
 
 **Paired 1017 and 1214 comparison.** The warm cases used engine 0, one cold request and five warm two-token answers each. Comparing [each Chat and Responses case](../paired-k5-1214.md#four-warm-case-medians-were-22-to-41-ms-slower-on-1214) with its 1017 counterpart, median first text took 22 to 41 ms longer on 1214. The Think replay sent requests directly to both engines.
 
@@ -62,9 +74,9 @@ Across [120 groups](../../results/1214-paired-k5/coverage.csv), 27,933 of 27,934
 
 The 14 windows covered ten load settings. Each engine had to meet p95 limits of 10 seconds to first output including reasoning and 30 seconds to completion, finish all turns and drain within 120 seconds without an overload stop. One 1214 stream failed despite HTTP 200. We counted the window as a failure and kept the turn in the denominator. The paired run (order 42) also recorded a usage mismatch. These windows cannot locate a capacity ceiling. The [flag rule](../paired-k5-1214.md#separate-think-replay-windows-measured-latency-and-repetition) can catch repeated code. We treat the increase as a reason to check task quality separately. These results cannot tell us whether a coding agent solved the task or repeated unnecessary work. The separate fixed-length bursts measured tokens delivered without grading the answers.
 
-## First text arrived sooner in the warm 512K trials
+### First text arrived sooner in the warm 512K trials
 
-**Measured on 1214.** For a single 512K input and 512 output tokens, the opening median time to first visible text was 4.94 seconds cold and 123 ms warm. The cold and warm trials used different prompts. The 123 ms excludes the request that primed the prefix cache. These synthetic token-ID completions use different prompts and timing from the interactive Chat cases above.
+For a single 512K input and 512 output tokens, the opening median time to first visible text was 4.94 seconds cold and 123 ms warm. The cold and warm trials used different prompts. The 123 ms excludes the request that primed the prefix cache. These synthetic token-ID completions use different prompts and timing from the interactive Chat cases above.
 
 Each pair below shows the median of ten single-request bursts on one 1214 engine. The first value is the original CPU-offload baseline (A0). The second is the restored baseline (A1) after a test with Engram on the GPU. Both runs used 1214. K means 1,000.
 
@@ -88,9 +100,9 @@ Time to first text runs from dispatch to the first visible content. Decode divid
 
 [Chart data and ranges](figures/latency.csv) · [All arms](../../results/1214-single-stream/ranges.csv) · [Opening trials](../../results/1214-single-stream/core/A0/trials.csv) · [Restored trials](../../results/1214-single-stream/core/A1/trials.csv)
 
-### GPU-resident Engram left less room for KV cache
+#### GPU-resident Engram left less room for KV cache
 
-**Measured on 1214.** Keep CPU offload. Moving Engram to GPU memory reduced reported KV capacity by 73.7%. With Engram on the GPU (E1), cold 64K decode improved 10.21% over the opening baseline and 8.22% over the restored baseline. The target required 10% against both. Warm 192K first text drifted 9.46% between controls, beyond the 5% limit. The speed comparison was inconclusive.
+The 1214 deployment kept CPU offload. Moving Engram to GPU memory reduced reported KV capacity by 73.7%. With Engram on the GPU (E1), cold 64K decode improved 10.21% over the opening baseline and 8.22% over the restored baseline. The target required 10% against both. Warm 192K first text drifted 9.46% between controls, beyond the 5% limit. The speed comparison was inconclusive.
 
 ![First-text latency, decode rate, throughput and KV capacity for three Engram settings. GPU-resident Engram reduced reported KV capacity by 73.7% from the initial CPU control.](../../results/1214-single-stream/engram.svg)
 
@@ -104,9 +116,9 @@ Time to first text runs from dispatch to the first visible content. Decode divid
 
 The [Engram study](../single-stream-tuning.md) counts 999 observations, including 990 timed requests. The protocol calls for 450 separate primes. All 30 supplemental 1,024,000-input retrievals returned three planted codes on the first line with 128 output tokens. The separate qualification reserved 128 output tokens at 1,048,448 input. Neither check establishes concurrent million-token capacity or general long-context accuracy.
 
-## Profiling found extra warm prefill work
+### Profiling found extra warm prefill work
 
-**Measured on 1214.** [Nsight Systems](../../results/1214-profile-controls/diagnostics.json) recorded four traces per case with one unprofiled diagnostic request per case. All 32 cold 64K prefill steps matched configured graph sizes. The eight warm traces each had 128 uncached tokens and 256 scheduled tokens. The scheduler can revisit one 128-token sliding window. All 16 traces warned of possible event loss. No Nsight Compute measurement establishes saturation or isolates savings in sparse attention.
+[Nsight Systems](../../results/1214-profile-controls/diagnostics.json) recorded four traces per case with one unprofiled diagnostic request per case. All 32 cold 64K prefill steps matched configured graph sizes. The eight warm traces each had 128 uncached tokens and 256 scheduled tokens. The scheduler can revisit one 128-token sliding window. All 16 traces warned of possible event loss. No Nsight Compute measurement establishes saturation or isolates savings in sparse attention.
 
 ![Medians and ranges across ten bursts per control. All eight medians stayed within the 5% drift limit before and after profiling.](../replay-1214/controls.svg)
 
@@ -120,9 +132,9 @@ The [Engram study](../single-stream-tuning.md) counts 999 observations, includin
 
 Absolute drift across the [eight scored control metrics](../../results/1214-profile-controls/controls.json) peaked at 3.27%. The timing decision excludes all traces. [Full table and trace limits](../profile-1214.md#the-original-engine-before-and-after-profiling) · [Diagnostic ranges](../replay-1214/capture-timings.csv)
 
-### The separate replay experiment missed all targets
+#### The separate replay experiment missed all targets
 
-**Measured on 1214.** Keep bounded replay. In a separate experiment without profiling (W9), we measured the same 1214 engine with replay enabled (A0), disabled (W1) and restored (A1). Disabling replay needed to cut warm 192K time to first text by 10% against both baselines. Five of eight metrics crossed a loss limit against at least one control. Warm first text drifted 8.34% between controls against a 5% limit, making the comparison **inconclusive**.
+The 1214 deployment kept bounded replay enabled. In a separate experiment without profiling (W9), we measured the same 1214 engine with replay enabled (A0), disabled (W1) and restored (A1). Disabling replay needed to cut warm 192K time to first text by 10% against both baselines. Five of eight metrics crossed a loss limit against at least one control. Warm first text drifted 8.34% between controls against a 5% limit, making the comparison **inconclusive**.
 
 ![Medians and ranges across ten bursts per setting with bounded replay on, off and restored. Cold 64K first text took longer with replay off. Warm 192K control drift reached 8.34%, above the 5% limit, so the comparison was inconclusive.](../replay-1214/prefix-replay.svg)
 
