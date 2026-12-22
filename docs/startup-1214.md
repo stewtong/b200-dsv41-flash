@@ -4,7 +4,9 @@ In the [controlled follow-up](placement-1214.md), a 5/3 split increased whole-bu
 
 In six bursts of eight long prompts on DeepSeek V4.1 Flash 1214, the replica that received more requests produced the last visible start in all four uneven bursts. In each of the two balanced bursts, the eight streams started in four pairs. With seven on one replica, the first two starts were close together and the remaining six came from that same busy replica.
 
-![Six cold bursts sorted by block, showing first visible text on replica 0 in blue and replica 1 in orange](startup-routed.svg)
+![Blue dots mark first visible text on replica 0 and orange dots on replica 1. In all four uneven bursts, the replica assigned more requests produced the last start.](startup-routed.svg)
+
+[Full-size routed timelines](startup-routed.svg)
 
 Each point represents one request. Read time horizontally from the first dispatch in that burst. The upper row in each burst is replica 0. The lower row is replica 1.
 
@@ -33,7 +35,9 @@ Other traffic [overlapped every burst](../results/1214-startup/overlap.csv). We 
 
 In the six earlier cold bursts, the first visible text arrived in groups of **2, 2, 2, 1 and 1**. Dispatch took less than 18 ms. The last stream showed text 2.07 to 2.09 seconds after the first.
 
-![Six timelines with three pairs followed by two single starts](startup-historical.svg)
+![Each of the six historical bursts had three pairs of starts followed by two single starts. Individual replica assignments were unavailable.](startup-historical.svg)
+
+[Full-size historical timelines](startup-historical.svg) · Initial and repeat refer to `C_before` and `C_restore`. The numbers give the run order within each stage.
 
 The [paired K5 study](paired-k5-1214.md) used nominal 64,000-token inputs, 2,048 output tokens and thinking off. Its [per-engine counter deltas](../results/1214-startup/historical-counts.csv) show five successful completions and 10,240 output tokens on replica 0, three completions and 6,144 tokens on replica 1 in every burst. The historical request rows lack individual placement. Block 6 shows how that split can produce the pattern. Different prompt lengths, output budgets and background traffic limit direct timing comparisons.
 

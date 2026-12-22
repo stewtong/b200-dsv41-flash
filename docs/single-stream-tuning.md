@@ -23,7 +23,9 @@ One 1214 engine used four B200s on an eight-GPU host while the other served traf
 
 Each row shows medians over ten bursts, one stream unless indicated. K means 1,000. First text runs from dispatch to visible content. Decode divides output tokens minus one by elapsed time from first to last text. Both use within-burst medians. Aggregate output rate divides all output by time from earliest dispatch to last terminal marker. The decision uses changes in medians. [All 52 comparisons](../results/1214-single-stream/metrics.csv) · [Counts and ranges](../results/1214-single-stream/ranges.csv)
 
-![Median first text, decode, throughput and cache capacity for all three settings. GPU residency reduced cache capacity sharply.](../results/1214-single-stream/engram.svg)
+![First-text latency, decode rate, throughput and KV capacity for three Engram settings. GPU-resident Engram reduced reported KV capacity by 73.7% from the initial CPU control.](../results/1214-single-stream/engram.svg)
+
+[Full-size Engram comparison](../results/1214-single-stream/engram.svg)
 
 A [separate sliding-window replay experiment](profile-1214.md) kept CPU offload enabled and excluded all interrupted comparisons.
 

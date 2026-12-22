@@ -11,14 +11,14 @@ from profile_controls1214 import PRIMARY, BURSTS
 from replay1214 import read
 
 LABELS = [
-    "Cold 64K / 2,048   |   First text (ms)",
-    "Cold 64K / 2,048   |   Decode tokens/s",
-    "Cold 64K / 2,048   |   Output tokens/s",
-    "Warm 192K / 512   |   First text (ms)",
-    "Cold 64K / 2,048   |   4 streams",
-    "Warm 64K / 512   |   4 streams",
-    "Cold 64K / 2,048   |   8 streams",
-    "Warm 64K / 512   |   8 streams",
+    ("Cold 64K / 2,048", "First text (ms)"),
+    ("Cold 64K / 2,048", "Decode tokens/s"),
+    ("Cold 64K / 2,048", "Output tokens/s"),
+    ("Warm 192K / 512", "First text (ms)"),
+    ("Cold 64K / 2,048", "4 streams"),
+    ("Warm 64K / 512", "4 streams"),
+    ("Cold 64K / 2,048", "8 streams"),
+    ("Warm 64K / 512", "8 streams"),
 ]
 ARMS = ("A0", "A1")
 COLORS = ("#435678", "#94521b")
@@ -29,17 +29,18 @@ def chart(result, replay=False):
     arms = ("A0", "W1", "A1") if replay else ARMS
     names = ("Before", "Replay off", "Restored") if replay else NAMES
     colors = (COLORS[0], "#00796b", COLORS[1]) if replay else COLORS
-    title = ("Disabling bounded replay on four B200 GPUs" if replay
+    title = ("Bounded replay comparison on one four-GPU replica" if replay
              else "Controls before and after profiling on four B200 GPUs")
+    detail = "Dots show medians. Lines show the minimum and maximum across ten bursts."
 
     def column(i):
-        return 754 + 136 * i if replay else 812 + 165 * i
+        return 602 + 115 * i if replay else 640 + 166 * i
 
     lines = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 1070" role="img">',
-        f"<title>{title}</title>",
-        "<desc>Each point shows a median and each line spans ten bursts. Each row has its own scale.</desc>",
-        '<rect width="1120" height="1070" fill="#ffffff"/>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1140" role="img" aria-labelledby="title desc">',
+        f'<title id="title">{title}</title>',
+        f'<desc id="desc">{detail} Each row has its own scale.</desc>',
+        '<rect width="900" height="1140" fill="#ffffff"/>',
         '<g font-family="Arial, sans-serif" fill="#152438">',
     ]
 
@@ -50,28 +51,22 @@ def chart(result, replay=False):
             f'font-weight="{weight}" fill="{color}">{escape(label)}</text>'
         )
 
-    text(32, 43, title, 29, True)
-    text(
-        32,
-        74,
-        "DeepSeek V4.1 Flash 1214   /   vLLM 0.35.0   /   One engine   /   " + result["outcome"],
-        18,
-    )
-    text(
-        32,
-        104,
-        "Dots show medians. Lines span ten bursts. Each row has its own scale. K = 1,000 tokens.",
-    )
+    text(22, 38, title, 26, True)
+    status = {"controls-stable": "Controls within drift limit", "inconclusive": "Inconclusive"}
+    text(22, 72, "DeepSeek V4.1 Flash 1214 · vLLM 0.35.0 · One engine · "
+         + status.get(result["outcome"], result["outcome"]), 20)
+    text(22, 105, detail, 20)
+    text(22, 135, "Each row has its own scale. Input / output in tokens. K = 1,000.", 19)
     for i, label in enumerate(names):
-        text(column(i), 141, label, 17, True, colors[i], "middle")
-    for row, ((cell, field), title) in enumerate(zip(PRIMARY + BURSTS, LABELS, strict=True)):
-        y = 190 + row * 101 + (38 if row >= 4 else 0)
+        text(column(i), 177, label, 19, True, colors[i], "middle")
+    for row, ((cell, field), (workload, metric)) in enumerate(zip(PRIMARY + BURSTS, LABELS, strict=True)):
+        y = 226 + row * 101 + (38 if row >= 4 else 0)
         if row == 0:
-            text(32, y - 49, "Single stream", 18, True)
+            text(22, y - 49, "Single stream", 20, True)
         if row == 4:
-            text(32, y - 48, "Concurrent output tokens/s across the burst", 18, True)
+            text(22, y - 48, "Concurrent output tokens/s across the burst", 20, True)
         if row % 2 == 0:
-            lines.append(f'<rect x="24" y="{y - 37}" width="1072" height="94" fill="#f3f6fa"/>')
+            lines.append(f'<rect x="12" y="{y - 37}" width="876" height="94" fill="#f3f6fa"/>')
         series = [result["measurements"][a][cell + "/" + field] for a in arms]
         stats = []
         for s in series:
@@ -81,10 +76,11 @@ def chart(result, replay=False):
         hi = max(s["maximum"] for s in stats)
 
         def x(value):
-            return round(365 + (value - lo) * 296 / (hi - lo), 2) if hi > lo else 513
+            return round(280 + (value - lo) * 244 / (hi - lo), 2) if hi > lo else 402
 
-        text(32, y, title, 17, True)
-        text(32, y + 24, "Lower is faster" if field == "first_ms" else "Higher is faster", 15)
+        text(22, y - 9, workload, 19, True)
+        text(22, y + 14, metric, 19)
+        text(22, y + 38, "Lower is faster" if field == "first_ms" else "Higher is faster", 17)
         for j, (item, color) in enumerate(zip(stats, colors, strict=True)):
             yj = y + (j - (len(arms) - 1) / 2) * (16 if replay else 24)
             lines.append(
@@ -92,15 +88,19 @@ def chart(result, replay=False):
                 f'stroke="{color}" stroke-width="3"/>'
             )
             lines.append(f'<circle cx="{x(item["median"])}" cy="{yj}" r="5" fill="{color}"/>')
-            text(column(j), y + 6, f"{item['median']:,.2f}", 18, True, color, "middle")
-        text(365, y + 44, f"{lo:,.2f}", 14)
-        text(661, y + 44, f"{hi:,.2f}", 14, anchor="end")
-    text(
-        32,
-        1031,
-        "Warm 192K first text drifted by 8.34% between controls. The limit was 5%. Both controls used bounded replay."
-        if replay else "Both controls use CPU Engram offload and bounded replay. Neither includes profiler timings.",
-    )
+            text(column(j), y + 6, f"{item['median']:,.2f}", 19, True, color, "middle")
+        text(280, y + 44, f"{lo:,.2f}", 17)
+        text(524, y + 44, f"{hi:,.2f}", 17, anchor="end")
+    if replay:
+        key = "192000-512-warm-c1/first_ms"
+        before, restored = (result["measurements"][a][key]["median"] for a in ARMS)
+        drift = 100 * (restored / before - 1)
+        text(22, 1070, f"Median warm 192K first-text latency changed by {drift:+.2f}% between controls.", 19)
+        text(22, 1102, "The absolute drift limit was 5%. Both controls used bounded replay.", 19)
+    else:
+        drift = max(map(abs, result["drift_percent"].values()))
+        text(22, 1070, "Both controls used CPU Engram offload and bounded replay without profiling.", 19)
+        text(22, 1102, f"Maximum absolute drift across the eight medians was {drift:.2f}% (5% limit).", 19)
     lines.extend(["</g>", "</svg>"])
     return "\n".join(lines) + "\n"
 

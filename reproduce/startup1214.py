@@ -54,32 +54,34 @@ def render(data, out):
     """Use different heights for replicas and tooltips for exact timings."""
     last = max(points[-1][0] for _, _, points in data)
     step = max(100, math.ceil(last / 600) * 100)
-    height = 104 + 56 * len(data)
-    scale = 780 / (6 * step)
-    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 {height}">',
+    height = 142 + 56 * len(data)
+    scale = 564 / (6 * step)
+    svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 {height}" role="img" aria-labelledby="title desc">',
+           '<title id="title">Time to first visible text from the first dispatch in each burst</title>',
+           '<desc id="desc">Each dot marks the first visible text on one stream. Each row starts at its own earliest dispatch.</desc>',
            '<rect width="100%" height="100%" fill="white"/>',
-           '<g font-family="sans-serif" font-size="15" fill="#173452">',
-           '<text x="16" y="25">First visible text since earliest dispatch (ms)</text>']
+           '<g font-family="Arial, sans-serif" font-size="19" fill="#173452">',
+           '<text x="18" y="34" font-size="23" font-weight="bold">Time to first visible text from the first dispatch in each burst (ms)</text>']
     colors = {"0": "#006a91", "1": "#ae450a", "?": "#535d6e"}
     labels = {r for _, _, points in data for _, r in points}
     for i, (label, color) in enumerate(colors.items()):
         if label not in labels:
             continue
-        x = 636 + 126 * i
-        legend = "Unattributed" if label == "?" else f"Replica {label}"
-        svg.append(f'<text x="{x}" y="25" fill="{color}">{legend}</text>')
+        x = 18 if label == "?" else 18 + 236 * i
+        legend = "Row numbers show run order. Replica assignments are unknown." if label == "?" else f"● Replica {label} ({'upper' if label == '0' else 'lower'})"
+        svg.append(f'<text x="{x}" y="68" fill="{color}">{legend}</text>')
     for i in range(7):
-        x = 200 + 130 * i
-        svg.append(f'<path d="M{x} 54 V{height-18}" stroke="#d6e1ed"/>')
-        svg.append(f'<text x="{x}" y="48" text-anchor="middle">{i * step}</text>')
+        x = 178 + 94 * i
+        svg.append(f'<path d="M{x} 98 V{height-18}" stroke="#d6e1ed"/>')
+        svg.append(f'<text x="{x}" y="91" text-anchor="middle">{i * step}</text>')
     for i, (name, _, points) in enumerate(data):
-        y = 82 + 56 * i
+        y = 126 + 56 * i
         svg.append(f'<text x="16" y="{y+5}">{escape(name)}</text>')
-        svg.append(f'<path d="M200 {y} h780" stroke="#d6e1ed"/>')
+        svg.append(f'<path d="M178 {y} h564" stroke="#d6e1ed"/>')
         for j, (t, replica) in enumerate(points):
             offset = {"0": -9, "1": 9}.get(replica, 6 if j % 2 else -6)
             color = colors.get(replica, colors["?"])
-            svg.append(f'<circle cx="{200+t*scale:.2f}" cy="{y+offset}" r="5" fill="{color}">'
+            svg.append(f'<circle cx="{178+t*scale:.2f}" cy="{y+offset}" r="5" fill="{color}">'
                        f'<title>{t:.1f} ms, replica {escape(replica)}</title></circle>')
     out.write_text("\n".join(svg + ["</g></svg>"]) + "\n", encoding="utf-8")
 
@@ -98,6 +100,9 @@ def main():
         gaps = [b - a for a, b in zip(times, times[1:])]
         print(name, round(spread, 2), list(map(round, times)), list(map(round, gaps)), sep=" | ")
     if args.svg:
+        if not args.csv:
+            data = [(name.replace("C_before ", "Initial · ").replace("C_restore ", "Repeat · "),
+                     spread, points) for name, spread, points in data]
         render(data, args.svg)
 
 

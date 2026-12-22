@@ -1,80 +1,82 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 440">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 478" role="img" aria-labelledby="title desc">
+<title id="title">Time to first visible text from the first dispatch in each burst</title>
+<desc id="desc">Each dot marks the first visible text on one stream. Each row starts at its own earliest dispatch.</desc>
 <rect width="100%" height="100%" fill="white"/>
-<g font-family="sans-serif" font-size="15" fill="#173452">
-<text x="16" y="25">First visible text since earliest dispatch (ms)</text>
-<text x="888" y="25" fill="#535d6e">Unattributed</text>
-<path d="M200 54 V422" stroke="#d6e1ed"/>
-<text x="200" y="48" text-anchor="middle">0</text>
-<path d="M330 54 V422" stroke="#d6e1ed"/>
-<text x="330" y="48" text-anchor="middle">500</text>
-<path d="M460 54 V422" stroke="#d6e1ed"/>
-<text x="460" y="48" text-anchor="middle">1000</text>
-<path d="M590 54 V422" stroke="#d6e1ed"/>
-<text x="590" y="48" text-anchor="middle">1500</text>
-<path d="M720 54 V422" stroke="#d6e1ed"/>
-<text x="720" y="48" text-anchor="middle">2000</text>
-<path d="M850 54 V422" stroke="#d6e1ed"/>
-<text x="850" y="48" text-anchor="middle">2500</text>
-<path d="M980 54 V422" stroke="#d6e1ed"/>
-<text x="980" y="48" text-anchor="middle">3000</text>
-<text x="16" y="87">C_before 4</text>
-<path d="M200 82 h780" stroke="#d6e1ed"/>
-<circle cx="383.33" cy="76" r="5" fill="#535d6e"><title>705.1 ms, replica ?</title></circle>
-<circle cx="387.26" cy="88" r="5" fill="#535d6e"><title>720.2 ms, replica ?</title></circle>
-<circle cx="519.22" cy="76" r="5" fill="#535d6e"><title>1227.8 ms, replica ?</title></circle>
-<circle cx="524.08" cy="88" r="5" fill="#535d6e"><title>1246.4 ms, replica ?</title></circle>
-<circle cx="652.25" cy="76" r="5" fill="#535d6e"><title>1739.4 ms, replica ?</title></circle>
-<circle cx="657.59" cy="88" r="5" fill="#535d6e"><title>1760.0 ms, replica ?</title></circle>
-<circle cx="795.26" cy="76" r="5" fill="#535d6e"><title>2289.4 ms, replica ?</title></circle>
-<circle cx="921.98" cy="88" r="5" fill="#535d6e"><title>2776.9 ms, replica ?</title></circle>
-<text x="16" y="143">C_before 8</text>
-<path d="M200 138 h780" stroke="#d6e1ed"/>
-<circle cx="385.90" cy="132" r="5" fill="#535d6e"><title>715.0 ms, replica ?</title></circle>
-<circle cx="388.76" cy="144" r="5" fill="#535d6e"><title>726.0 ms, replica ?</title></circle>
-<circle cx="522.72" cy="132" r="5" fill="#535d6e"><title>1241.2 ms, replica ?</title></circle>
-<circle cx="525.92" cy="144" r="5" fill="#535d6e"><title>1253.5 ms, replica ?</title></circle>
-<circle cx="652.72" cy="132" r="5" fill="#535d6e"><title>1741.2 ms, replica ?</title></circle>
-<circle cx="660.31" cy="144" r="5" fill="#535d6e"><title>1770.4 ms, replica ?</title></circle>
-<circle cx="801.25" cy="132" r="5" fill="#535d6e"><title>2312.5 ms, replica ?</title></circle>
-<circle cx="927.82" cy="144" r="5" fill="#535d6e"><title>2799.3 ms, replica ?</title></circle>
-<text x="16" y="199">C_before 12</text>
-<path d="M200 194 h780" stroke="#d6e1ed"/>
-<circle cx="375.65" cy="188" r="5" fill="#535d6e"><title>675.6 ms, replica ?</title></circle>
-<circle cx="387.21" cy="200" r="5" fill="#535d6e"><title>720.0 ms, replica ?</title></circle>
-<circle cx="511.66" cy="188" r="5" fill="#535d6e"><title>1198.7 ms, replica ?</title></circle>
-<circle cx="523.96" cy="200" r="5" fill="#535d6e"><title>1246.0 ms, replica ?</title></circle>
-<circle cx="648.83" cy="188" r="5" fill="#535d6e"><title>1726.3 ms, replica ?</title></circle>
-<circle cx="653.47" cy="200" r="5" fill="#535d6e"><title>1744.1 ms, replica ?</title></circle>
-<circle cx="787.46" cy="188" r="5" fill="#535d6e"><title>2259.5 ms, replica ?</title></circle>
-<circle cx="914.75" cy="200" r="5" fill="#535d6e"><title>2749.0 ms, replica ?</title></circle>
-<text x="16" y="255">C_restore 4</text>
-<path d="M200 250 h780" stroke="#d6e1ed"/>
-<circle cx="369.75" cy="244" r="5" fill="#535d6e"><title>652.9 ms, replica ?</title></circle>
-<circle cx="384.45" cy="256" r="5" fill="#535d6e"><title>709.4 ms, replica ?</title></circle>
-<circle cx="509.60" cy="244" r="5" fill="#535d6e"><title>1190.8 ms, replica ?</title></circle>
-<circle cx="521.64" cy="256" r="5" fill="#535d6e"><title>1237.1 ms, replica ?</title></circle>
-<circle cx="645.35" cy="244" r="5" fill="#535d6e"><title>1712.9 ms, replica ?</title></circle>
-<circle cx="650.23" cy="256" r="5" fill="#535d6e"><title>1731.7 ms, replica ?</title></circle>
-<circle cx="784.02" cy="244" r="5" fill="#535d6e"><title>2246.2 ms, replica ?</title></circle>
-<circle cx="911.61" cy="256" r="5" fill="#535d6e"><title>2737.0 ms, replica ?</title></circle>
-<text x="16" y="311">C_restore 8</text>
-<path d="M200 306 h780" stroke="#d6e1ed"/>
-<circle cx="368.40" cy="300" r="5" fill="#535d6e"><title>647.7 ms, replica ?</title></circle>
-<circle cx="375.69" cy="312" r="5" fill="#535d6e"><title>675.7 ms, replica ?</title></circle>
-<circle cx="505.18" cy="300" r="5" fill="#535d6e"><title>1173.8 ms, replica ?</title></circle>
-<circle cx="512.26" cy="312" r="5" fill="#535d6e"><title>1201.0 ms, replica ?</title></circle>
-<circle cx="641.74" cy="300" r="5" fill="#535d6e"><title>1699.0 ms, replica ?</title></circle>
-<circle cx="645.11" cy="312" r="5" fill="#535d6e"><title>1711.9 ms, replica ?</title></circle>
-<circle cx="782.15" cy="300" r="5" fill="#535d6e"><title>2239.0 ms, replica ?</title></circle>
-<circle cx="908.83" cy="312" r="5" fill="#535d6e"><title>2726.3 ms, replica ?</title></circle>
-<text x="16" y="367">C_restore 12</text>
-<path d="M200 362 h780" stroke="#d6e1ed"/>
-<circle cx="374.81" cy="356" r="5" fill="#535d6e"><title>672.3 ms, replica ?</title></circle>
-<circle cx="379.41" cy="368" r="5" fill="#535d6e"><title>690.0 ms, replica ?</title></circle>
-<circle cx="512.63" cy="356" r="5" fill="#535d6e"><title>1202.4 ms, replica ?</title></circle>
-<circle cx="515.60" cy="368" r="5" fill="#535d6e"><title>1213.8 ms, replica ?</title></circle>
-<circle cx="642.89" cy="356" r="5" fill="#535d6e"><title>1703.4 ms, replica ?</title></circle>
-<circle cx="649.50" cy="368" r="5" fill="#535d6e"><title>1728.8 ms, replica ?</title></circle>
-<circle cx="789.56" cy="356" r="5" fill="#535d6e"><title>2267.5 ms, replica ?</title></circle>
-<circle cx="914.62" cy="368" r="5" fill="#535d6e"><title>2748.5 ms, replica ?</title></circle>
+<g font-family="Arial, sans-serif" font-size="19" fill="#173452">
+<text x="18" y="34" font-size="23" font-weight="bold">Time to first visible text from the first dispatch in each burst (ms)</text>
+<text x="18" y="68" fill="#535d6e">Row numbers show run order. Replica assignments are unknown.</text>
+<path d="M178 98 V460" stroke="#d6e1ed"/>
+<text x="178" y="91" text-anchor="middle">0</text>
+<path d="M272 98 V460" stroke="#d6e1ed"/>
+<text x="272" y="91" text-anchor="middle">500</text>
+<path d="M366 98 V460" stroke="#d6e1ed"/>
+<text x="366" y="91" text-anchor="middle">1000</text>
+<path d="M460 98 V460" stroke="#d6e1ed"/>
+<text x="460" y="91" text-anchor="middle">1500</text>
+<path d="M554 98 V460" stroke="#d6e1ed"/>
+<text x="554" y="91" text-anchor="middle">2000</text>
+<path d="M648 98 V460" stroke="#d6e1ed"/>
+<text x="648" y="91" text-anchor="middle">2500</text>
+<path d="M742 98 V460" stroke="#d6e1ed"/>
+<text x="742" y="91" text-anchor="middle">3000</text>
+<text x="16" y="131">Initial · 4</text>
+<path d="M178 126 h564" stroke="#d6e1ed"/>
+<circle cx="310.56" cy="120" r="5" fill="#535d6e"><title>705.1 ms, replica ?</title></circle>
+<circle cx="313.41" cy="132" r="5" fill="#535d6e"><title>720.2 ms, replica ?</title></circle>
+<circle cx="408.82" cy="120" r="5" fill="#535d6e"><title>1227.8 ms, replica ?</title></circle>
+<circle cx="412.33" cy="132" r="5" fill="#535d6e"><title>1246.4 ms, replica ?</title></circle>
+<circle cx="505.01" cy="120" r="5" fill="#535d6e"><title>1739.4 ms, replica ?</title></circle>
+<circle cx="508.87" cy="132" r="5" fill="#535d6e"><title>1760.0 ms, replica ?</title></circle>
+<circle cx="608.42" cy="120" r="5" fill="#535d6e"><title>2289.4 ms, replica ?</title></circle>
+<circle cx="700.05" cy="132" r="5" fill="#535d6e"><title>2776.9 ms, replica ?</title></circle>
+<text x="16" y="187">Initial · 8</text>
+<path d="M178 182 h564" stroke="#d6e1ed"/>
+<circle cx="312.42" cy="176" r="5" fill="#535d6e"><title>715.0 ms, replica ?</title></circle>
+<circle cx="314.49" cy="188" r="5" fill="#535d6e"><title>726.0 ms, replica ?</title></circle>
+<circle cx="411.35" cy="176" r="5" fill="#535d6e"><title>1241.2 ms, replica ?</title></circle>
+<circle cx="413.66" cy="188" r="5" fill="#535d6e"><title>1253.5 ms, replica ?</title></circle>
+<circle cx="505.35" cy="176" r="5" fill="#535d6e"><title>1741.2 ms, replica ?</title></circle>
+<circle cx="510.84" cy="188" r="5" fill="#535d6e"><title>1770.4 ms, replica ?</title></circle>
+<circle cx="612.75" cy="176" r="5" fill="#535d6e"><title>2312.5 ms, replica ?</title></circle>
+<circle cx="704.27" cy="188" r="5" fill="#535d6e"><title>2799.3 ms, replica ?</title></circle>
+<text x="16" y="243">Initial · 12</text>
+<path d="M178 238 h564" stroke="#d6e1ed"/>
+<circle cx="305.01" cy="232" r="5" fill="#535d6e"><title>675.6 ms, replica ?</title></circle>
+<circle cx="313.37" cy="244" r="5" fill="#535d6e"><title>720.0 ms, replica ?</title></circle>
+<circle cx="403.36" cy="232" r="5" fill="#535d6e"><title>1198.7 ms, replica ?</title></circle>
+<circle cx="412.25" cy="244" r="5" fill="#535d6e"><title>1246.0 ms, replica ?</title></circle>
+<circle cx="502.54" cy="232" r="5" fill="#535d6e"><title>1726.3 ms, replica ?</title></circle>
+<circle cx="505.89" cy="244" r="5" fill="#535d6e"><title>1744.1 ms, replica ?</title></circle>
+<circle cx="602.78" cy="232" r="5" fill="#535d6e"><title>2259.5 ms, replica ?</title></circle>
+<circle cx="694.82" cy="244" r="5" fill="#535d6e"><title>2749.0 ms, replica ?</title></circle>
+<text x="16" y="299">Repeat · 4</text>
+<path d="M178 294 h564" stroke="#d6e1ed"/>
+<circle cx="300.74" cy="288" r="5" fill="#535d6e"><title>652.9 ms, replica ?</title></circle>
+<circle cx="311.37" cy="300" r="5" fill="#535d6e"><title>709.4 ms, replica ?</title></circle>
+<circle cx="401.87" cy="288" r="5" fill="#535d6e"><title>1190.8 ms, replica ?</title></circle>
+<circle cx="410.57" cy="300" r="5" fill="#535d6e"><title>1237.1 ms, replica ?</title></circle>
+<circle cx="500.02" cy="288" r="5" fill="#535d6e"><title>1712.9 ms, replica ?</title></circle>
+<circle cx="503.55" cy="300" r="5" fill="#535d6e"><title>1731.7 ms, replica ?</title></circle>
+<circle cx="600.29" cy="288" r="5" fill="#535d6e"><title>2246.2 ms, replica ?</title></circle>
+<circle cx="692.55" cy="300" r="5" fill="#535d6e"><title>2737.0 ms, replica ?</title></circle>
+<text x="16" y="355">Repeat · 8</text>
+<path d="M178 350 h564" stroke="#d6e1ed"/>
+<circle cx="299.77" cy="344" r="5" fill="#535d6e"><title>647.7 ms, replica ?</title></circle>
+<circle cx="305.03" cy="356" r="5" fill="#535d6e"><title>675.7 ms, replica ?</title></circle>
+<circle cx="398.67" cy="344" r="5" fill="#535d6e"><title>1173.8 ms, replica ?</title></circle>
+<circle cx="403.79" cy="356" r="5" fill="#535d6e"><title>1201.0 ms, replica ?</title></circle>
+<circle cx="497.41" cy="344" r="5" fill="#535d6e"><title>1699.0 ms, replica ?</title></circle>
+<circle cx="499.85" cy="356" r="5" fill="#535d6e"><title>1711.9 ms, replica ?</title></circle>
+<circle cx="598.94" cy="344" r="5" fill="#535d6e"><title>2239.0 ms, replica ?</title></circle>
+<circle cx="690.54" cy="356" r="5" fill="#535d6e"><title>2726.3 ms, replica ?</title></circle>
+<text x="16" y="411">Repeat · 12</text>
+<path d="M178 406 h564" stroke="#d6e1ed"/>
+<circle cx="304.40" cy="400" r="5" fill="#535d6e"><title>672.3 ms, replica ?</title></circle>
+<circle cx="307.73" cy="412" r="5" fill="#535d6e"><title>690.0 ms, replica ?</title></circle>
+<circle cx="404.05" cy="400" r="5" fill="#535d6e"><title>1202.4 ms, replica ?</title></circle>
+<circle cx="406.20" cy="412" r="5" fill="#535d6e"><title>1213.8 ms, replica ?</title></circle>
+<circle cx="498.24" cy="400" r="5" fill="#535d6e"><title>1703.4 ms, replica ?</title></circle>
+<circle cx="503.02" cy="412" r="5" fill="#535d6e"><title>1728.8 ms, replica ?</title></circle>
+<circle cx="604.30" cy="400" r="5" fill="#535d6e"><title>2267.5 ms, replica ?</title></circle>
+<circle cx="694.72" cy="412" r="5" fill="#535d6e"><title>2748.5 ms, replica ?</title></circle>
 </g></svg>

@@ -125,36 +125,40 @@ def draw(rows, table, path):
     import math
     end = max(item["last_ms"] for item in table)
     step = math.ceil(end / 500) * 100
-    scale = 700 / (5 * step)
-    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 942">',
+    scale = 530 / (5 * step)
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 1010" role="img" aria-labelledby="title desc">',
+           '<title id="title">Time to first visible text by replica split</title>',
+           '<desc id="desc">Each dot marks a stream’s first visible text after the earliest dispatch in its burst. The right column gives the time until all eight streams showed text.</desc>',
            '<rect width="100%" height="100%" fill="white"/>',
-           '<g font-family="sans-serif" font-size="15" fill="#183451">',
-           '<text x="22" y="28" font-size="20" font-weight="bold">First visible text since burst dispatch</text>',
-           '<text x="600" y="28" fill="#006a91">● Replica 0</text>',
-           '<text x="745" y="28" fill="#ae450a">● Replica 1</text>',
-           '<text x="22" y="63">Block</text><text x="102" y="63">Split</text>',
-           '<text x="955" y="63">Last start</text>']
+           '<g font-family="Arial, sans-serif" font-size="19" fill="#183451">',
+           '<text x="18" y="33" font-size="24" font-weight="bold">First visible text from the first dispatch in each burst</text>',
+           '<text x="18" y="68">Split = requests on replica 0 / replica 1</text>',
+           '<text x="483" y="68" fill="#006a91">● Replica 0 (upper)</text>',
+           '<text x="666" y="68" fill="#ae450a">● Replica 1 (lower)</text>',
+           '<text x="18" y="123">Block</text><text x="94" y="123">Split</text>',
+           '<text x="777" y="102" text-anchor="middle">All streams</text>',
+           '<text x="777" y="124" text-anchor="middle">showing text (s)</text>']
     for block in range(1, 7):
-        y = 76 + (block - 1) * 142
+        y = 136 + (block - 1) * 142
         if block % 2:
-            svg.append(f'<rect x="12" y="{y}" width="1036" height="140" fill="#f2f6fa"/>')
-        svg.append(f'<text x="36" y="{y + 74}" font-weight="bold">{block}</text>')
+            svg.append(f'<rect x="8" y="{y}" width="844" height="140" fill="#f2f6fa"/>')
+        svg.append(f'<text x="38" y="{y + 76}" font-weight="bold">{block}</text>')
     for i in range(6):
-        x = 200 + i * 140
-        svg.append(f'<text x="{x}" y="63" text-anchor="middle">{step*i/1000:g} s</text>')
-        svg.append(f'<path d="M{x} 76 V926" stroke="#c9d5e3"/>')
+        x = 160 + i * 106
+        svg.append(f'<text x="{x}" y="123" text-anchor="middle">{step*i/1000:g} s</text>')
+        svg.append(f'<path d="M{x} 136 V986" stroke="#c9d5e3"/>')
     for item in table:
-        y = 100 + 142 * (item["block"] - 1) + 46 * (4, 5, 7).index(item["size"])
+        y = 160 + 142 * (item["block"] - 1) + 46 * (4, 5, 7).index(item["size"])
         group = [r for r in rows if r["burst"] == item["burst"]]
         start = min(float(r["dispatch"]) for r in group)
         left = sum(r["replica"] == "0" for r in group)
-        svg.append(f'<text x="102" y="{y+5}">{left} / {8-left}</text>')
-        svg.append(f'<text x="955" y="{y+5}">{item["last_ms"]/1000:.3f} s</text>')
-        svg.append(f'<path d="M200 {y} h700" stroke="#dfe6ed"/>')
+        svg.append(f'<text x="94" y="{y+5}">{left} / {8-left}</text>')
+        svg.append(f'<text x="777" text-anchor="middle" y="{y+5}">{item["last_ms"]/1000:.3f} s</text>')
+        svg.append(f'<path d="M160 {y} h530" stroke="#dfe6ed"/>')
         for row in group:
             t = (float(row["first"]) - start) * 1000
             color, shift = ("#006a91", -7) if row["replica"] == "0" else ("#ae450a", 7)
-            svg.append(f'<circle cx="{200+t*scale:.2f}" cy="{y+shift}" r="5" fill="{color}">'
+            svg.append(f'<circle cx="{160+t*scale:.2f}" cy="{y+shift}" r="5" fill="{color}">'
                        f'<title>{t:.1f} ms</title></circle>')
     path.write_text("\n".join(svg + ["</g></svg>"]) + "\n", encoding="utf-8")
 

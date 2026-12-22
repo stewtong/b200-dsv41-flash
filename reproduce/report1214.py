@@ -32,7 +32,7 @@ def throughput(study):
 
 PANELS = (("first_ms", "First text (ms)", 13000),
           ("decode_tps", "Decode (tokens/s)", 1100),
-          ("output_tps", "End to end (tokens/s)", 900))
+          ("output_tps", "Output (tokens/s)", 900))
 
 
 def latency(study):
@@ -65,75 +65,83 @@ def table(records):
     return out.getvalue()
 
 
-def label(x, y, text, size=16, bold=False, anchor="start"):
+def label(x, y, text, size=19, bold=False, anchor="start", color="#152d45"):
     return (f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}" '
-            f'font-weight="{700 if bold else 400}">{escape(str(text))}</text>')
+            f'fill="{color}" font-weight="{700 if bold else 400}">{escape(str(text))}</text>')
 
 
 def svg(height, title, detail, marks):
     return "\n".join([
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 {height}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 {height}" '
         'role="img" aria-labelledby="title detail">',
         f'<title id="title">{escape(title)}</title>',
         f'<desc id="detail">{escape(detail)}</desc>',
         '<rect width="100%" height="100%" fill="#f7f9fc"/>',
-        '<g fill="#152d45" font-family="Arial, sans-serif">',
-        label(26, 39, title, 25, True), label(26, 69, detail),
+        '<g font-family="Arial, sans-serif">',
+        label(22, 37, title, 23, True), label(22, 69, detail),
         *marks, '</g>', '</svg>', ''
     ])
 
 
 def burst_chart(data):
     change = 100 * (data[3]["median_output_tps"] / data[4]["median_output_tps"] - 1)
-    marks = [label(26, 99, "Aggregate output tokens/s from first dispatch to final completion"),
-             label(910, 99, "Median  (min to max)", 16, True, "end")]
+    stages = {"C_before": "1214 initial", "A": "1017 baseline", "C_restore": "1214 repeat"}
+    marks = [label(22, 97, "Aggregate output tokens/s from first dispatch to final completion."),
+             label(22, 125, "Three bursts per row in run order. Bars show medians. Whiskers show ranges.")]
     for i, r in enumerate(data):
-        y = 175 + i * 38 + (i // 3) * 68
+        y = 207 + i * 43 + (i // 3) * 105
         if i % 3 == 0:
-            heading = ("1 request   /   Inconclusive" if i == 0 else
-                       f"8 concurrent requests   /   Opening 1214 median vs 1017    {change:+.1f}%")
-            marks.append(label(26, y - 32, heading, 19, True))
+            heading = ("1 request · Inconclusive" if i == 0 else
+                       f"8 concurrent requests · 1214 initial vs 1017  {change:+.1f}%")
+            marks.append(label(22, y - 40, heading, 21, True))
+            marks.append(label(778, y - 40, "Median (min to max)", 17, True, "end"))
             for tick in range(0, 2001, 500):
-                x = 180 + tick // 4
-                marks += [f'<path d="M{x} {y-18}v112" stroke="#c6d0dd"/>',
-                          label(x, y + 113, tick, 14, False, "middle")]
+                x = 172 + tick * 0.18
+                marks += [f'<path d="M{x} {y-20}v126" stroke="#c6d0dd"/>',
+                          label(x, y + 129, f"{tick:,}", 17, False, "middle")]
         lo, mid, hi = [r[k + "_output_tps"] for k in ("min", "median", "max")]
         color = "#365997" if r["stage"] == "A" else "#006f68"
-        marks += [label(20, y + 6, ("1017  " if r["stage"] == "A" else "1214  ") + r["stage"], 16, True),
-                  f'<rect x="180" y="{y-7}" width="{mid/4:.2f}" height="14" fill="{color}"/>',
-                  f'<path d="M{180+lo/4:.2f} {y-10}v20m0 -10h{(hi-lo)/4:.2f}m0 -10v20" '
+        marks += [label(22, y + 6, stages[r["stage"]], 19, True),
+                  f'<rect x="172" y="{y-9}" width="{mid*0.18:.2f}" height="18" fill="{color}"/>',
+                  f'<path d="M{172+lo*0.18:.2f} {y-12}v24m0 -12h{(hi-lo)*0.18:.2f}m0 -12v24" '
                   'stroke="#10253b" stroke-width="2"/>',
-                  label(910, y + 6, f"{mid:,.1f}  ({lo:,.1f} to {hi:,.1f})", 16, False, "end")]
-    return svg(500, "Cold Fast bursts on two TP4 engines",
-               "64,000 input and 2,048 output tokens per request. Three bursts per row in run order.",
+                  label(778, y + 6, f"{mid:,.1f} ({lo:,.1f} to {hi:,.1f})", 18, False, "end")]
+    return svg(591, "Cold-request throughput on two TP4 replicas",
+               "Fast with thinking off. Each request used 64,000 input and 2,048 output tokens.",
                marks)
 
 
 def control_chart(data):
-    marks = [label(26, 102, "Input / output", 16, True),
-             label(26, 124, "Tokens, K = 1,000", 14)]
-    for i, (metric, title, ceiling) in enumerate(PANELS):
-        x = 195 + 248 * i
-        marks += [label(x, 102, title, 17, True),
-                  label(x, 124, f"0 to {ceiling:,}    |    A0 / A1 medians", 14)]
-        group = [r for r in data if r["metric"] == metric]
-        for j, row in enumerate(group):
-            y = 156 + (j // 2) * 52 + (17 if row["cache"] == "warm" else 0)
-            v = float(row["median"])
-            require(0 <= v <= ceiling, "metric outside chart scale")
-            if j % 2 == 0:
-                if i == 0:
-                    name = f'{row["cache"]}  {row["input_tokens"]//1000}K / {row["output_tokens"]:,}'
-                    marks.append(label(26, y + 5, name))
-                pair = f'{v:,.1f} / {float(group[j+1]["median"]):,.1f}'
-                marks.append(label(x, y + 5, pair))
-            offset, color = (11, "#006f68") if j % 2 == 0 else (20, "#365997")
-            marks += [f'<rect x="{x}" y="{y+offset}" width="218" height="6" fill="#dfe6ef"/>',
-                      f'<rect x="{x}" y="{y+offset}" width="{218*v/ceiling:.2f}" '
-                      f'height="6" fill="{color}"/>']
-    marks.append('<path d="M26 454h888" stroke="#aabacc"/>')
-    return svg(630, "One request on one 1214 engine with CPU offload",
-               "Ten bursts per setting. Top bar shows A0, bottom bar shows A1 after restoration.",
+    marks = [label(22, 99, "Top bar  A0 · Original", 19, True, color="#006f68"),
+             label(292, 99, "Bottom bar  A1 · Restored", 19, True, color="#365997"),
+             label(22, 130, "First-text scales differ. Output rate uses total time. K = 1,000 tokens.")]
+    for cache, top in (("cold", 173), ("warm", 634)):
+        marks.append(label(22, top, cache.capitalize() + " prompts", 21, True))
+        marks.append(label(22, top + 29, "Input / output", 18))
+        for i, (metric, title, ceiling) in enumerate(PANELS):
+            x = 178 + 206 * i
+            if metric == "first_ms" and cache == "warm":
+                ceiling = 150
+            marks += [label(x, top, title, 18, True),
+                      label(x, top + 29, f"0 to {ceiling:,}", 18)]
+            group = [r for r in data if r["metric"] == metric and r["cache"] == cache]
+            for j, row in enumerate(group):
+                y = top + 65 + (j // 2) * 61
+                v = float(row["median"])
+                require(0 <= v <= ceiling, "metric outside chart scale")
+                if j % 2 == 0:
+                    if i == 0:
+                        name = f'{row["input_tokens"]//1000}K / {row["output_tokens"]:,}'
+                        marks.append(label(22, y + 14, name))
+                    pair = f'{v:,.1f} / {float(group[j+1]["median"]):,.1f}'
+                    marks.append(label(x, y, pair))
+                offset, color = (8, "#006f68") if j % 2 == 0 else (19, "#365997")
+                marks += [f'<rect x="{x}" y="{y+offset}" width="184" height="8" fill="#dfe6ef"/>',
+                          f'<rect x="{x}" y="{y+offset}" width="{184*v/ceiling:.2f}" '
+                          f'height="8" fill="{color}"/>']
+    marks.append('<path d="M22 591h756" stroke="#aabacc"/>')
+    return svg(866, "Single-request latency and throughput with CPU Engram offload",
+               "One 1214 engine. Each pair shows the original and restored medians over ten bursts.",
                marks)
 
 

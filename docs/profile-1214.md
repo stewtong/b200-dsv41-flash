@@ -21,7 +21,9 @@ Both columns describe the same settings with profiling off. First text is the in
 | Cold 64K output, 8 streams, tokens/s | 1,577.30 | 1,599.87 | +1.43% |
 | Warm 64K output, 8 streams, tokens/s | 2,463.32 | 2,454.65 | −0.35% |
 
-![Ten-burst ranges and medians for the two uninstrumented controls](replay-1214/controls.svg)
+![Medians and ranges across ten bursts per control. All eight medians stayed within the 5% drift limit before and after profiling.](replay-1214/controls.svg)
+
+[Full-size profiling controls](replay-1214/controls.svg)
 
 [Counts and ranges](replay-1214/decision-metrics.csv) use whole bursts for concurrent output. Drift is the percentage change from the opening median to the closing median. The absolute limit was 5%. Neither single-engine numbers nor this drift test establish whole-service throughput, significance, task completion or model quality.
 
@@ -72,7 +74,9 @@ In a separate maintenance window (W9), we ran the original configuration (A0), a
 | Cold 64K, 8 streams, tokens/s | 1,584.90 | 1,184.93 | 1,576.46 | −0.53% |
 | Warm 64K, 8 streams, tokens/s | 2,506.35 | 2,415.53 | 2,443.84 | −2.49% |
 
-![Medians and ranges from the separate three-run experiment](replay-1214/prefix-replay.svg)
+![Medians and ranges across ten bursts per setting with bounded replay on, off and restored. Cold 64K first text took longer with replay off. Warm 192K control drift reached 8.34%, above the 5% limit, so the comparison was inconclusive.](replay-1214/prefix-replay.svg)
+
+[Full-size bounded replay comparison](replay-1214/prefix-replay.svg)
 
 Warm 192K first text needed to improve by at least 10% against both controls. The other single-stream targets were 15% for cold first text and 10% for decode or output rate. Five metrics crossed a loss limit against at least one control (5% for single-stream results, 10% for concurrent throughput). Warm first text fell 8.34% between controls, beyond the 5% absolute drift limit. That makes the [comparison](../results/1214-prefix-replay/comparison.json) **inconclusive**. The measurements support keeping bounded replay enabled on this engine. They cannot establish a causal regression.
 
