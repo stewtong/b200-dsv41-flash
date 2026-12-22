@@ -27,6 +27,33 @@ class PublicationTest(unittest.TestCase):
                 self.chunk(b'IHDR', struct.pack('>IIBBBBB', 1, 1, 8, 2, 0, 0, 0)) +
                 self.chunk(b'IDAT', zlib.compress(b'\0\0\0\0')) + self.chunk(b'IEND', b''))
 
+    def test_license_paths_and_content(self):
+        root = Path(__file__).resolve().parents[1]
+        for name in ('LICENSE', 'docs/CC-BY-4.0.txt', 'docs/licensing.md',
+                     'docs/third-party-notices.md'):
+            self.assertEqual(verify_publication.check(name, (root / name).read_bytes()), [], name)
+        # Compare the complete license texts, allowing for checkout line endings.
+        for name, expected in {
+            'LICENSE': 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30',
+            'docs/CC-BY-4.0.txt': '9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94',
+        }.items():
+            data = (root / name).read_bytes().replace(b'\r\n', b'\n')
+            self.assertEqual(hashlib.sha256(data).hexdigest(), expected, name)
+        for name in ('LICENSE.txt', 'LICENSE.bak', 'NOTICE', 'tests/fixtures/LICENSE'):
+            self.assertTrue(verify_publication.check(name, b'example'), name)
+        self.assertIn('non-UTF-8 publication text', verify_publication.check('LICENSE', b'\xff'))
+
+    def test_only_exact_root_license_is_unignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
+            (root / '.gitignore').write_bytes((Path(__file__).resolve().parents[1] / '.gitignore').read_bytes())
+            ignored = subprocess.check_output(
+                ['git', 'check-ignore', '--no-index', 'LICENSE', 'LICENSE.txt', 'NOTICE', 'LESSONS.md',
+                 'private/LICENSE'],
+                cwd=root, text=True)
+            self.assertEqual(ignored.splitlines(), ['LICENSE.txt', 'NOTICE', 'LESSONS.md', 'private/LICENSE'])
+
     def test_reject_runtime_evidence_and_unapproved_results(self):
         for name in ['LESSONS.md', 'evidence/failure.json', 'reproduce/raw/response.json',
                      'results/partial-run/summary.json', 'results/fixed-comparison/server.log',

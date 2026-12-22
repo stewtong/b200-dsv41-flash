@@ -77,3 +77,7 @@ All measurements used vLLM. For SGLang, check [tokenization and streaming](docs/
 Stew Tong, deployment and experiment lead
 
 I deployed the two replicas, designed the experiments, set GPU-hour budgets and acceptance criteria, and verified the results. I used coding agents to implement the tests.
+
+## License
+
+Stew Tong licenses the original code, including examples in the documentation, and configuration files under [Apache 2.0](LICENSE). The original prose, charts and published benchmark data use [CC BY 4.0](docs/CC-BY-4.0.txt). See [reuse and attribution](docs/licensing.md) for examples and [third-party notices](docs/third-party-notices.md) for the model card, datasets and external software.
