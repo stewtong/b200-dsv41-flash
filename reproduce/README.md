@@ -19,13 +19,13 @@ The archived `1214-single-stream` study contains token-ID measurements. The Chat
 
 These clients send requests. Read the linked guide first for model settings, authentication and data handling. The examples use vLLM. If you adapt them to SGLang, check token counts, thinking controls, cache isolation and streaming usage before comparing results.
 
-| Question | Client | What to supply |
+| Measurement | Client | What to supply |
 |---|---|---|
-| When does each stream show text? | [cold_burst.py](cold_burst.py) | [A Chat Completions server with chat-aware tokenization](../docs/cold-burst.md) |
-| Does the replica split matter? | [placement1214.py](placement1214.py) | [Two directly addressable endpoints](../docs/placement-1214.md#run-on-two-replicas). Independent attribution also needs a server-side observer. |
-| How much does batch traffic delay a user? | [mixed_rerun.py](mixed_rerun.py) | [One endpoint and a fresh output directory](../docs/mixed-load.md). Check cache hits through the router first. |
-| Does adaptive verification help? | [adaptive_burst.py](adaptive_burst.py) | [One isolated engine across three starts](../docs/adaptive-verification.md). The operator changes the configuration. |
-| How fast is one engine at long context? | [benchmark_1214.py](benchmark_1214.py) | [A qualified local engine and capture inputs](../docs/launching-1214.md#capture-on-an-authorized-already-isolated-engine) |
+| Stream startup timing | [cold_burst.py](cold_burst.py) | [A Chat Completions server with chat-aware tokenization](../docs/cold-burst.md) |
+| Replica placement | [placement1214.py](placement1214.py) | [Two directly addressable endpoints](../docs/placement-1214.md#run-on-two-replicas). Independent attribution also needs a server-side observer. |
+| Interactive latency under batch load | [mixed_rerun.py](mixed_rerun.py) | [One endpoint and a fresh output directory](../docs/mixed-load.md). Check cache hits through the router first. |
+| Adaptive verification | [adaptive_burst.py](adaptive_burst.py) | [One isolated engine across three starts](../docs/adaptive-verification.md). The operator changes the configuration. |
+| Single-engine long-context performance | [benchmark_1214.py](benchmark_1214.py) | [A qualified local engine and capture inputs](../docs/launching-1214.md#capture-on-an-authorized-already-isolated-engine) |
 
 The [1017 layout study](../docs/1017/README.md#studies) records the older configurations and dependencies. Some capture tools, including [operational_authority.py](operational_authority.py), expect private operator files. The public offline workflow does not require them.
 

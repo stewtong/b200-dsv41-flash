@@ -15,7 +15,7 @@ Each 90-second interactive window had four arrivals, each with one or four concu
 
 ## Priming lowered typical wait but did not consistently offset contention
 
-We verified the cache hit count on every primed request. Priming reduced the extra delay from batch work in four blocks and increased it in four. The median benefit was **−29 ms**, with a range from −3,459 to +2,348 ms.
+We verified the cache hit count on every primed request. For one user at 65,536 input tokens, priming reduced the extra delay from batch work in four blocks and increased it in four. The median paired difference was **29 ms more delay with priming** (fresh minus primed, −29 ms, range −3,459 to +2,348 ms).
 
 ![Per-block change in time to first visible text at 65,536 tokens, one user. Four comparisons favor priming and four favor fresh prompts.](mixed-load-1214.svg)
 
@@ -34,7 +34,8 @@ Wait starts at client dispatch and ends at the first nonempty content delta. Rol
 
 Each column gives a median across eight blocks. Compute changes within each block before taking their median. For example, the paired increase for four fresh long prompts was 476 ms even though the two column medians differ by 809 ms.
 
-## Which predictions held
+<a name="which-predictions-held"></a>
+## Paired latency and throughput comparisons
 
 Let D equal the increase in wait when batch work is present. Positive values support each prediction. The table reports the median and full range of paired contrasts. Each row has eight usable pairs.
 

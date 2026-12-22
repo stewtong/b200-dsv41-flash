@@ -8,7 +8,7 @@ For one user with a fresh 65,536-token prompt, median time to first visible text
 
 ## Concurrency and batching benchmarks
 
-Each 90-second interactive window had four arrivals of one or four simultaneous requests. Within each of eight randomized blocks, we averaged the percentage changes in wait across four prompt conditions, weighting each equally. The median of those averages was **+581% for one user and +409% for four**. We tested fresh and primed prompts at both 8,192 and 65,536 tokens. The opening example covers only one of those conditions.
+Each 90-second interactive window had four arrivals of one or four simultaneous requests. The four prompt conditions covered fresh and primed prompts at 8,192 and 65,536 tokens. Within each of eight randomized blocks, we averaged the percentage increases in wait across all four conditions with equal weights. The median of these block averages was **+581% for one user and +409% for four** relative to interactive traffic alone.
 
 Relative to batch traffic alone, completed batch output tokens per second fell **2.08% and 2.18%**, respectively, by median paired change. Other traffic overlapped every window. [Mixed-load analysis](../mixed-load-1214.md) · [Block data](../../results/1214-mixed-load/blocks.csv) · [Repeat the test](../mixed-load.md)
 
@@ -45,7 +45,8 @@ Bars show medians and whiskers span three bursts. Divide all output tokens by el
 
 Across [120 groups](../../results/1214-paired-k5/coverage.csv), 27,933 of 27,934 requests finished. The cold comparisons exclude matching 8K orders 1, 2, 13 and 14 because of prefix reuse. The 64K comparison keeps all three bursts per setting. The [mixed windows](../../results/1214-paired-k5/mixed.csv) count correct tasks before a deadline and include a separate measure of client waiting.
 
-### Warm first text and synthetic repetition both increased
+<a name="warm-first-text-and-synthetic-repetition-both-increased"></a>
+### Warm request latency and synthetic repetition
 
 **Paired 1017 and 1214 comparison.** The warm cases used engine 0, one cold request and five warm two-token answers each. Comparing [each Chat and Responses case](../paired-k5-1214.md#four-warm-case-medians-were-22-to-41-ms-slower-on-1214) with its 1017 counterpart, median first text took 22 to 41 ms longer on 1214. The Think replay sent requests directly to both engines.
 

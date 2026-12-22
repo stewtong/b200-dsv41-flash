@@ -2,13 +2,13 @@
 <a name="deepseek-v41-flash-1017-on-eight-nvidia-b200-gpus"></a>
 # DeepSeek V4.1 Flash 1017 benchmarks on eight NVIDIA B200 GPUs
 
-I chose two four-GPU replicas for [1214](../1214/README.md) after testing four layouts on [1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017). The best layout depended on how many requests arrived together and how much of the prompt was cached.
+Four deployment layouts were benchmarked on [DeepSeek V4.1 Flash 1017](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017). Performance varied with request concurrency and prefix cache reuse. The [1214 deployment](../1214/README.md) retained two four-GPU replicas using four-way tensor parallelism (`2xtp4`).
 
-- [Which layout was fastest?](#layouts-in-cold-and-warm-bursts) With speculation disabled, two replicas using four-way tensor parallelism (`2xtp4`) led for one cold request from 8K through 512K input tokens. Other layouts led at higher concurrency.
-- [Could both replicas meet a 30-second deadline?](#two-tp4-replicas-met-the-latency-target-with-thinking-on) Each replica had to pass separately. Pooling requests could hide a slow replica.
-- [How many tokens did each draft step advance?](#k5-advanced-about-three-tokens-per-draft-step-on-real-text) The answer depended on the prompt and replay method.
+- [Layout comparison](#layouts-in-cold-and-warm-bursts). With speculation disabled, `2xtp4` led for one cold request from 8K through 512K input tokens. Other layouts led at higher concurrency.
+- [Per-replica latency targets](#two-tp4-replicas-met-the-latency-target-with-thinking-on). Each replica had to meet the 30-second completion p95 target separately. Pooling requests could hide a slow replica.
+- [K5 draft-token acceptance](#k5-advanced-about-three-tokens-per-draft-step-on-real-text). The number of tokens advanced per draft step depended on the prompt and replay method.
 
-The [paired upgrade test](../paired-k5-1214.md) kept static DSpark speculation with five draft tokens (K5) on both releases. The comparison with speculation disabled (NoSpec), layout rankings and load limits here apply only to 1017.
+The [paired release comparison](../paired-k5-1214.md) kept static DSpark speculation with five draft tokens (K5) on both releases. The comparison with speculation disabled (NoSpec), layout rankings and load limits here apply only to 1017.
 
 [Six studies and checksums](#studies) · [Inspect the four layouts](../frozen-configurations.md) · [Back to the repository](../../README.md)
 
@@ -22,10 +22,10 @@ The node rate adds the two replica rates. For example, [each replica received 98
 
 Each replica had to meet a completion p95 of 30 s and a first-output p95 of 10 s and finish all work within the 120-second drain. First output measures dispatch to the first nonempty streamed chunk. Completion p95 includes every scheduled measured turn, counting unfinished turns as infinitely late. The node p95 pools both replicas, so a node value below 30 s can still mask a failing replica.
 
-**Each highest passing load rests on one arrival draw.** A draw is one Poisson arrival schedule. Measured arrivals count conversations scheduled to start in the 360-second measurement period, divided by 360. The generator's rate settings differed from measured arrivals by up to 18%.
+**The highest loads where every run passed (0.544 W1 and 0.267 W2 conversations/s per node) each rest on one arrival draw.** A draw is one Poisson arrival schedule. Measured arrivals count conversations scheduled to start in the 360-second measurement period, divided by 360. The generator's rate settings differed from measured arrivals by up to 18%.
 
 - At 0.539 W1 conversations/s per node, all four two-replica runs across two draws passed. One of those draws also ran three times on one K5 replica beside NoSpec. Counting all K5 replica runs of that draw, 8 of 9 passed.
-- At 5 to 6% above 0.544 W1 conversations/s, one of three draws passed. At 0.578, two draws gave node completion p95 of 27.8 and 30.5 s. Replicas receiving identical streams differed by at most 1.9 s across all W1 runs.
+- Across three W1 draws at 0.572 to 0.578 conversations/s per node, both replicas passed on only one draw. At 0.578, node completion p95 was 27.8 s on the passing draw and 30.5 s on the failing draw. Replicas receiving identical streams differed by at most 1.9 s across all W1 runs.
 - At 0.300 W2 conversations/s per node, three draws spanned 29.9 to 40.5 s. The largest difference between replicas there was 5.6 s.
 
 ### NoSpec missed the target at the lowest tested loads
@@ -75,7 +75,7 @@ With speculation disabled, `2xtp4` generated 1.43 to 1.58 times the next-best la
 | 128,000 | 4 | 1,494 / 4,471 to 4,805 |
 | 512,000 | 2 | 408 / 1,557 to 1,683 |
 
-The [layout comparison](../../results/fixed-comparison/README.md) tested 1 to 128 requests in powers of two. Cold requests used cache-busted prompts and generated 2,048 output tokens, except 512 at 1M input. Values are medians of three repetitions. The [chart report](../../results/fixed-comparison/report/README.md) shades the range across repetitions.
+The [layout comparison](../../results/fixed-comparison/README.md) tested 1 to 128 requests in powers of two. Cold requests used cache-busted prompts and generated 2,048 output tokens, except for 512 output tokens at 1M input. Values are medians of three repetitions. The [chart report](../../results/fixed-comparison/report/README.md) shades the range across repetitions.
 
 ![Cold burst output tokens per second per node by layout, input length and outstanding requests. DEP layouts led at 128 requests from 8K to 512K input.](../../results/fixed-comparison/report/cold-burst-rate.png)
 
