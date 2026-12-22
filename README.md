@@ -1,72 +1,59 @@
-<!-- register: repository guide | reader: inference engineer | consumed: choose a B200 configuration and verify its measurements -->
+<!-- register: repository guide | reader: inference engineer | consumed: choose a B200 layout and reproduce measurements -->
 <a name="deepseek-v41-flash-1214-and-1017-on-eight-nvidia-b200-gpus"></a>
-# DeepSeek V4.1 Flash inference benchmarks on NVIDIA B200
+<a name="deepseek-v41-flash-inference-benchmarks-on-nvidia-b200"></a>
+# Serving DeepSeek V4.1 Flash on 8× B200 with vLLM
 
-With 36 batch jobs outstanding, median time to first visible text for one fresh 65,536-token prompt rose from **0.95 to 3.17 seconds**. Across four prompt conditions, waits rose **581% for one user and 409% for four** versus interactive traffic alone. Completed batch output tokens per second fell **2.08% and 2.18%**, respectively, versus batch traffic alone.
+I had eight NVIDIA B200s in one server and wanted a million-token context window for coding agents. Would a single eight-GPU engine answer faster, or would two replicas do better?
 
-We sent four groups of one or four interactive requests per 90-second interactive window. In each block we averaged the four conditions’ percentage changes in wait, giving each equal weight. We report the median changes across eight randomized blocks on DeepSeek V4.1 Flash 1214 with vLLM 0.35.0 and two four-GPU B200 replicas. Other traffic overlapped every window.
+I compared four layouts on the 1017 checkpoint. Two four-GPU replicas had the highest median output rate for one cold request at all eight input lengths from 8K to 512K tokens, with speculation off. Other layouts pulled ahead under heavier load. I kept two replicas for 1214.
 
-## Concurrency and batching benchmarks
+You can inspect the vLLM settings, run the streaming benchmarks on your own server or rebuild the charts on a laptop.
 
-| Experiment | Finding | Links |
-|---|---|---|
-| Mixed interactive and batch traffic | With 36 batch jobs outstanding, time to first visible text rose 581% for one user versus interactive traffic alone. | [Report](docs/mixed-load-1214.md) · [Data](results/1214-mixed-load/blocks.csv) · [Reproduce](docs/mixed-load.md) |
-| Replica placement | Compared with 4/4, a 5/3 split raised output throughput by 7.2% and delayed the last stream’s first visible text by 535 ms. | [Report](docs/placement-1214.md) · [Data](results/1214-placement/bursts.csv) |
-| Concurrent startup | In all six original bursts of eight requests, first visible text arrived in groups of **2-2-2-1-1**. | [Report](docs/startup-1214.md#all-six-original-bursts-split-five-to-three) · [Data](results/1214-paired-k5/observations.csv) |
-| Adaptive verification | At 16 concurrent requests on one four-GPU engine, adaptive K5 missed the 5% throughput target against both fixed K5 runs. | [Report](docs/adaptive-verification-1214.md) · [Data](results/1214-adaptive-burst/comparisons.json) · [Reproduce](docs/adaptive-verification.md) |
+[Preview one replica](docs/launching-1214.md#inspect-the-baseline-launch-without-starting-anything) · [Compare layouts](docs/1017/README.md#layouts-in-cold-and-warm-bursts) · [Verify results offline](#verify-the-published-results)
 
-[1214 report](docs/1214/README.md) · [1017 studies](docs/1017/README.md) · [Verify offline](#verify-the-published-results) · [Launch guide](docs/launching-1214.md#inspect-the-baseline-launch-without-starting-anything)
+<a name="deployment-decisions"></a>
 
-## Benchmark highlights
+![One server with two four-GPU engines. A router chooses a replica for each request. The placement test sends requests directly to each engine.](docs/serving-layout.svg)
 
-- **Splitting eight cold requests 5/3 instead of 4/4 increased output throughput by 7.2% but added 535 ms (18.9%) to the wait for the last stream’s first visible text.** These are median paired changes across six [matched blocks](docs/placement-1214.md) on 1214. Throughput rose in four blocks and the wait grew in five. Other traffic overlapped every burst.
-- **At 7/1, both metrics worsened.** Compared with 4/4, throughput fell 10.5% and the last stream’s first visible text arrived 1,574 ms later by median paired change. The [controlled experiment](docs/placement-1214.md) assigned requests directly to replicas. The [routed study](docs/startup-1214.md) recorded the placements chosen by the router.
-- **Throughput at eight concurrent requests.** The [1214 deployment](docs/paired-k5-1214.md) delivered **28.1% higher median node throughput** than 1017 in cold bursts with thinking off. Each request used 64,000 input and 2,048 fixed output tokens. Both the checkpoint and vLLM changed. Single-request throughput was inconclusive.
-- **Turn completion under load.** In a [separate test on 1017](results/capacity-at-latency-target/report.md#k5-against-nospec), DSpark speculative decoding with five draft tokens (K5) finished **503 of 504 turns within 30 seconds**, compared with **392 of 504** without speculation. One four-GPU engine per configuration replayed identical inputs with thinking enabled. The engine without speculation was overloaded, so the comparison includes queueing time.
+Each replica runs **vLLM 0.35.0** with four-way tensor parallelism (TP4), fixed DSpark speculation with five draft tokens (K5), CPU Engram offload, an FP8 KV cache, prefix caching and bounded replay. The [1214 configuration](configs/1214/baseline.json) allows **1,048,576 tokens per request**, including output. The [launcher](docs/launching-1214.md) prints a command for one engine. You supply the second endpoint and router.
 
-## Adaptive K5 missed the 5% throughput target at 16 concurrent requests
+<a name="concurrency-and-batching-benchmarks"></a>
+<a name="benchmark-highlights"></a>
+## Why did eight streams start in groups of 2, 2, 2, 1 and 1?
 
-In a [separate test on one four-GPU engine](docs/adaptive-verification-1214.md), adaptive verification with five draft tokens (K5) changed median paired output throughput by **+0.80%** against the opening fixed K5 run and **−0.03%** against the restored run. The fixed runs differed by +0.90%. Adaptive verification skipped 70 of 136,910 proposals on this synthetic counting task.
+In each of [six cold bursts on 1214](docs/startup-1214.md#all-six-original-bursts-split-five-to-three), the first six streams showed text in pairs. The last two started one at a time. The counters showed five completions on one replica and three on the other. They couldn’t tell us which request went where.
 
-## Deployment decisions
+To test placement, I bypassed the router and assigned eight requests directly to the replicas. Each request had 65,536 input and 1,024 output tokens. The original bursts used different lengths, so the comparisons below use only the direct test.
 
-We kept [two replicas with four GPUs each](docs/1017/README.md#studies) and K5 for 1214. On 1017, this layout led the cold single-request tests from 8K through 512K input with speculation disabled. In the [side-by-side load tests](docs/1017/README.md#nospec-missed-the-target-at-the-lowest-tested-loads), the K5 engine met the 30-second target for 95th-percentile completion time at loads where the engine without speculation missed it. We have yet to compare layouts, isolate the K5 gain or establish maximum sustained capacity on 1214.
+| Requests per replica | Change in node output tokens/s | Extra wait until all eight streams showed text |
+|---|---:|---:|
+| 4 and 4 | Baseline | Baseline |
+| 5 and 3 | +7.2% | 535 ms |
+| 7 and 1 | −10.5% | 1,574 ms |
 
-Each [1214 engine](configs/1214/baseline.json) used four-way tensor parallelism (TP4), CPU Engram offload, an FP8 key/value (KV) cache, prefix caching and bounded replay. The combined input and output limit was **1,048,576 tokens per request**. Chunked prefill processed up to 8,192 tokens per batch.
+Moving one request off the even split increased throughput in four of six blocks. The last stream showed text later in five. The table shows the median of the paired changes. Both clocks start at the earliest dispatch. Wait ends when the last stream shows text. Throughput counts all output tokens through the last completion. Other traffic overlapped every burst.
+
+[See when each stream started](docs/placement-1214.svg) · [Read the placement experiment](docs/placement-1214.md) · [Inspect the six blocks](results/1214-placement/bursts.csv)
+
+<a name="profiling-and-tuning"></a>
+## What happened inside one replica?
+
+**Why schedule 256 tokens when only 128 were uncached?** In eight warm requests, [Nsight Systems and scheduler traces](docs/profile-1214.md#why-change-sliding-window-replay) showed vLLM replaying one sliding window on a prefix hit. Disabling bounded replay missed every performance target.
+
+**How much cache did Engram cost on the GPU?** Moving Engram from CPU to GPU reduced [reported KV capacity](docs/single-stream-tuning.md) from 38.34 million to 10.09 million tokens, a 73.7% drop. I kept CPU offload and bounded replay. Baseline drift made the speed comparisons inconclusive in both experiments. Both used four GPUs on the eight-GPU server.
 
 <a name="1214-improved-aggregate-throughput-at-eight-concurrent-requests"></a>
-## 1214 versus 1017
+<a name="1214-versus-1017"></a>
+<a name="adaptive-k5-missed-the-5-throughput-target-at-16-concurrent-requests"></a>
+<a name="earlier-1017-studies"></a>
+## Which results apply to your workload?
 
-We ran 1214 on vLLM 0.35.0, then 1017 on `0.33.0rc1.dev447+ge0d00e4b8`, then restored 1214 to check for drift. This fixed order leaves time and release effects intertwined.
+- **Interactive and batch traffic.** With 36 batch jobs outstanding on 1214, one user’s median wait for visible text on a fresh 65,536-token prompt rose from 0.95 to 3.17 seconds. Other traffic overlapped every window. [Wait times with and without prefix reuse](docs/mixed-load-1214.md).
+- **Upgrading from 1017.** The [1214 deployment](docs/paired-k5-1214.md) delivered **28.1% more output tokens/s across the server** in cold bursts of eight requests with thinking off, 64,000 input and 2,048 fixed output tokens each. The single-request result was inconclusive. Both vLLM and the checkpoint changed in a fixed test order. Warm replies took longer to start and synthetic conversations triggered more repetition flags. The tests did not measure coding success.
+- **Speculative decoding.** [When K5 helped meet a 30-second deadline on 1017](docs/1017/README.md#nospec-missed-the-target-at-the-lowest-tested-loads) and [why adaptive verification missed its target on 1214](docs/adaptive-verification-1214.md).
+- **Million-token requests.** [Output length on 1017](results/context-1m-output2048/report.md) and [single-stream retrieval on 1214](docs/single-stream-tuning.md). Concurrent million-token capacity remains open.
 
-| Cold bursts of eight requests | 1214 first | 1017 | 1214 restored |
-| --- | ---: | ---: | ---: |
-| Node output tokens/s | 1,823.2 | 1,423.3 | 1,826.1 |
-| Time to first visible text (s) | 1.483 | 2.000 | 1.444 |
-| Time to completion (s) | 8.012 | 11.146 | 7.936 |
-
-Each cell shows the median of [three routed bursts](results/1214-paired-k5/fixed.csv) at the input and output lengths above. Throughput divides all output tokens by the time from first dispatch to last completion. Latency uses the median across requests within each burst. The 28.1% gain compares the opening 1214 run with 1017 before rounding.
-
-At eight requests, median throughput changed by 0.16% between the two 1214 runs. At one request, [the return shifted by 6.52%](docs/1214/README.md#the-1214-deployment-delivered-more-output-at-eight-concurrent-requests), larger than the initial difference between releases.
-
-**Warm requests behaved differently.** In [four interactive cases](docs/paired-k5-1214.md#four-warm-case-medians-were-22-to-41-ms-slower-on-1214) on one engine, median time to first visible text rose by 22 to 41 ms on 1214. The case medians ranged from 378 to 445 ms on 1017 and 400 to 479 ms on 1214.
-
-**Task quality remains open.** [Synthetic replays with thinking enabled](docs/paired-k5-1214.md#separate-think-replay-windows-measured-latency-and-repetition) flagged repetition on 1,003 turns (7.79%) on 1214 and 622 (4.83%) on 1017 out of 12,872 scheduled turns each. One failed 1214 stream remains in the denominator. The detector can flag repeated code as well as loops. These runs did not measure coding task success.
-
-## Profiling and tuning
-
-We kept CPU offload and bounded replay enabled on 1214.
-
-- [Moving Engram to the GPU](docs/single-stream-tuning.md) reduced reported KV cache capacity by 73.7%.
-- [Nsight Systems traces](docs/profile-1214.md) showed 256 scheduled prefill tokens for 128 uncached tokens in eight warm traces. In a separate unprofiled benchmark, [disabling bounded replay](docs/profile-1214.md#disabling-bounded-replay-missed-every-target) missed every performance target.
-
-In both experiments, baseline drift prevented a firm conclusion about speed. Each test used one four-GPU engine on the eight-GPU host. Standalone four-GPU performance remains unmeasured.
-
-## Experiment design and execution
-
-Stew Tong, deployment and experiment lead
-
-I deployed the two replicas, designed the experiments, set GPU-hour budgets and acceptance criteria, and verified the results. I used coding agents to implement the tests.
+The [1017 studies](docs/1017/README.md) informed the layout and K5 decisions. The [1214 experiments](docs/1214/README.md) did not rerank layouts, isolate K5’s gain or establish maximum sustained capacity.
 
 ## Verify the published results
 
@@ -76,28 +63,17 @@ From the repository root with Python 3.13, check the paired comparison without G
 python3 -B reproduce/verify_result_package.py results/1214-paired-k5
 ```
 
-The [full offline walkthrough](docs/1214/README.md#verify-the-report-offline) verifies all fourteen result packages and rebuilds the CSV tables and SVG figures byte for byte. These checks use recorded results without running inference or rescoring answers. The [publication policy](docs/publication-policy.md) keeps raw responses, failure logs and interrupted attempts private. Public records identify the original producer code by content hash.
+Expect JSON with 120 groups, 27,934 scheduled requests and 27,933 completions. One stream failed. The [offline walkthrough](docs/1214/README.md#verify-the-report-offline) checks all 14 packages and rebuilds selected tables and figures. The [public records](docs/publication-policy.md) support arithmetic checks. Raw responses and failure logs stay private, so the verifier cannot grade the answers again.
 
 <a name="run-the-harness-locally"></a>
 ## Run the benchmarks
 
-For 1214, [inspect the pinned launch command](docs/launching-1214.md#inspect-the-baseline-launch-without-starting-anything) or [rehearse the capture with synthetic inputs](docs/launching-1214.md#run-a-three-arm-rehearsal). [Live capture](docs/launching-1214.md#capture-on-an-authorized-already-isolated-engine) requires a qualified, isolated engine.
+The [tool guide](reproduce/README.md) maps the clients and tests to their inputs. Start with a [synthetic rehearsal](docs/launching-1214.md#run-a-three-arm-rehearsal) or inspect the [live capture requirements](docs/launching-1214.md#capture-on-an-authorized-already-isolated-engine).
 
-Run the 1017 fixtures from the repository root. They use temporary loopback ports to test streaming, persistence, interruption and recovery. The single-request fixture records fixed timestamps. The burst fixture measures elapsed time with the local monotonic clock and deliberately checks one response against a wrong answer. Expect one valid request out of two.
+All measurements used vLLM. For SGLang, check [tokenization and streaming](docs/cold-burst.md) and [cache isolation](docs/mixed-load.md) before adapting the clients. I haven’t tested that path.
 
-```sh
-(
-  set -eu
-  work=$(mktemp -d)
-  test -n "$work"
-  python3 -B reproduce/campaign.py plan --plan docs/comparison-contract.md --output "$work/ledger.json"
-  python3 -B reproduce/campaign.py fixture --output "$work/fixture"
-  python3 -B reproduce/verify_fixture.py "$work/fixture"
-  python3 -B reproduce/campaign.py fixture-burst --output "$work/fixture-burst"
-  python3 -B -m unittest discover -s tests -v
-)
-```
+## Experiment design and execution
 
-## Earlier 1017 studies
+Stew Tong, deployment and experiment lead
 
-The [six 1017 studies](docs/1017/README.md#studies) cover latency targets, multi-turn load, K5 validation, tuning, layout comparisons and million-token inputs. The [four-layout guide](docs/frozen-configurations.md) shows how to print Docker and router arguments without starting a process. Read the [1017 reproduction prerequisites](docs/reproduction-notes.md) before attempting a live run.
+I deployed the two replicas, designed the experiments, set GPU-hour budgets and acceptance criteria, and verified the results. I used coding agents to implement the tests.

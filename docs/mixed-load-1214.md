@@ -1,13 +1,21 @@
 <!-- register: benchmark report | reader: inference engineers | consumed: compare interactive latency with batch throughput -->
-# The average percentage increase in wait exceeded the batch throughput loss in every block
+<a name="the-average-percentage-increase-in-wait-exceeded-the-batch-throughput-loss-in-every-block"></a>
+<a name="how-36-batch-jobs-changed-interactive-latency-on-two-b200-replicas"></a>
+# Interactive latency with and without 36 batch jobs on two B200 replicas
 
-With 36 batch jobs outstanding, time to first visible text rose **581% for one interactive user and 409% for four** versus interactive traffic alone. Completed batch output tokens per second fell **2.08% and 2.18%**, respectively, versus batch alone. At each user count, the average percentage change in wait was positive in all eight blocks. Batch throughput fell in five of eight blocks at each user count, with three declines in common.
+For one user with a fresh 65,536-token prompt, the median increase in time to first visible text was **2,048 ms** across eight paired blocks. Background traffic varied between windows, so this difference includes changes in other traffic.
+
+Measured separately, median waits were **0.95 seconds** without batch work and **3.17 seconds** with 36 batch jobs outstanding. With 87.5% prefix reuse, the corresponding medians were **0.42 and 2.64 seconds**.
+
+[Repeat the test](mixed-load.md) · [All 1214 experiments](1214/README.md)
+
+Across four prompt conditions, time to first visible text rose **581% for one interactive user and 409% for four** versus interactive traffic alone. Completed batch output tokens per second fell **2.08% and 2.18%**, respectively, versus batch alone. At each user count, the average percentage change in wait was positive in all eight blocks. Batch throughput fell in five of eight blocks at each user count, with three declines in common.
 
 Each 90-second interactive window had four arrivals, each with one or four concurrent requests. We matched prompt lengths, prefix reuse and arrival offsets across windows. For each [block](../results/1214-mixed-load/blocks.csv), we averaged the four prompt conditions’ percentage changes in wait. We report the median across eight randomized blocks. Other traffic overlapped every window.
 
 ## Priming lowered typical wait but did not consistently offset contention
 
-For one user with a fresh 65,536-token prompt, median wait rose from **0.95 to 3.17 seconds** under batch load. With 87.5% prefix reuse, it rose from **0.42 to 2.64 seconds**. We verified the cache hit count on every primed request. Priming reduced the extra delay from batch work in four blocks and increased it in four. The median benefit was **−29 ms**, with a range from −3,459 to +2,348 ms.
+We verified the cache hit count on every primed request. Priming reduced the extra delay from batch work in four blocks and increased it in four. The median benefit was **−29 ms**, with a range from −3,459 to +2,348 ms.
 
 ![Per-block change in time to first visible text at 65,536 tokens, one user. Four comparisons favor priming and four favor fresh prompts.](mixed-load-1214.svg)
 

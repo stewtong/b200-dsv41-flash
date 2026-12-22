@@ -2,24 +2,20 @@
 <a name="deepseek-v41-flash-1214-on-eight-b200s"></a>
 # DeepSeek V4.1 Flash 1214 benchmarks on eight NVIDIA B200 GPUs
 
-With 36 batch jobs outstanding, median time to first visible text for one fresh 65,536-token prompt rose from **0.95 to 3.17 seconds**. Across four prompt conditions, waits rose **581% for one user and 409% for four** versus interactive traffic alone. Completed batch output tokens per second fell **2.08% and 2.18%**, respectively, versus batch traffic alone.
+For one user with a fresh 65,536-token prompt, median time to first visible text was **0.95 seconds** with interactive traffic alone and **3.17 seconds** with 36 batch jobs outstanding. We ran both workloads on two four-GPU replicas serving 1214 with vLLM 0.35.0.
 
-We sent four groups of one or four interactive requests per 90-second interactive window. In each block we averaged the four conditions’ percentage changes in wait, giving each equal weight. We report the median changes across eight randomized blocks on DeepSeek V4.1 Flash 1214 with vLLM 0.35.0 and two four-GPU B200 replicas. Other traffic overlapped every window.
+[Preview one replica](../launching-1214.md#inspect-the-baseline-launch-without-starting-anything) · [Verify the report offline](#verify-the-report-offline) · [Compare 1017 layouts](../1017/README.md) · [Repository guide](../../README.md)
 
 ## Concurrency and batching benchmarks
 
-| Experiment | Finding | Links |
+Each 90-second interactive window had four arrivals of one or four simultaneous requests. Within each of eight randomized blocks, we averaged the percentage changes in wait across four prompt conditions, weighting each equally. The median of those averages was **+581% for one user and +409% for four**. We tested fresh and primed prompts at both 8,192 and 65,536 tokens. The opening example covers only one of those conditions.
+
+Relative to batch traffic alone, completed batch output tokens per second fell **2.08% and 2.18%**, respectively, by median paired change. Other traffic overlapped every window. [Mixed-load analysis](../mixed-load-1214.md) · [Block data](../../results/1214-mixed-load/blocks.csv) · [Repeat the test](../mixed-load.md)
+
+| How requests reached the replicas | What happened | Evidence |
 |---|---|---|
-| Mixed interactive and batch traffic | With 36 batch jobs outstanding, time to first visible text rose 581% for one user versus interactive traffic alone. | [Report](../mixed-load-1214.md) · [Data](../../results/1214-mixed-load/blocks.csv) · [Reproduce](../mixed-load.md) |
-| Replica placement | Compared with 4/4, a 5/3 split raised output throughput by 7.2% and delayed the last stream’s first visible text by 535 ms. | [Report](../placement-1214.md) · [Data](../../results/1214-placement/bursts.csv) |
-| Concurrent startup | In all six original bursts of eight requests, first visible text arrived in groups of **2-2-2-1-1**. | [Report](../startup-1214.md#all-six-original-bursts-split-five-to-three) · [Data](../../results/1214-paired-k5/observations.csv) |
-| Adaptive verification | At 16 concurrent requests on one four-GPU engine, adaptive K5 missed the 5% throughput target against both fixed K5 runs. | [Report](../adaptive-verification-1214.md) · [Data](../../results/1214-adaptive-burst/comparisons.json) · [Reproduce](../adaptive-verification.md) |
-
-With two four-GPU replicas, [splitting eight cold requests 5/3 instead of 4/4](../placement-1214.md) increased whole-burst output throughput by 7.2% but added 535 ms to the wait for the last stream’s first visible text. These are median paired changes across six blocks on 1214 with other traffic present.
-
-In a separate comparison at eight concurrent cold requests, 1214 delivered higher throughput and earlier first visible text than 1017. On a single engine with warm prompts, first visible text arrived later.
-
-[Verify the report offline](#verify-the-report-offline) · [Inspect the pinned launch](../launching-1214.md#inspect-the-baseline-launch-without-starting-anything)
+| Through the router | In each of the six original bursts, eight streams first showed text in groups of 2, 2, 2, 1 and 1. The counters show a 5/3 split without identifying each request’s destination. | [Startup timelines](../startup-1214.md#all-six-original-bursts-split-five-to-three) · [Counts](../../results/1214-startup/historical-counts.csv) |
+| Assigned directly | Moving from 4/4 to 5/3 increased throughput by 7.2% and delayed the last stream’s first visible text by 535 ms. These are median paired changes in six matched blocks with overlapping traffic. | [Placement study](../placement-1214.md) · [Burst data](../../results/1214-placement/bursts.csv) |
 
 **Inherited from 1017.** The [capacity study](../../results/capacity-at-latency-target/report.md) informed four-way tensor parallelism (TP4) and static DSpark with five draft tokens (K5). K5 met the latency target at loads where decoding without speculation missed it. See the [six earlier studies](../1017/README.md) for the layout comparisons. These studies do not rank layouts or scheduler settings on 1214. They also leave the gain from K5 over decoding without speculation unmeasured on 1214.
 
@@ -27,13 +23,13 @@ In a separate comparison at eight concurrent cold requests, 1214 delivered highe
 
 ## Adaptive K5 missed the 5% throughput target at 16 concurrent requests
 
-On a single four-GPU engine, adaptive verification changed median paired throughput by **+0.80%** against the opening fixed K5 run and **−0.03%** against the restored run. It won five of five pairs against the first control and two of five against the second. The model accepted over 99.6% of verified draft tokens on this [synthetic counting task](../adaptive-verification-1214.md).
+On a single four-GPU engine, the adaptive run’s median paired throughput was **0.80% higher** than the opening fixed K5 run and **0.03% lower** than the restored run. The two fixed runs differed by 0.90%. It won five of five pairs against the first control and two of five against the second. The model accepted over 99.6% of verified draft tokens on this [synthetic counting task](../adaptive-verification-1214.md).
 
 ## The 1214 deployment delivered more output at eight concurrent requests
 
 **[Paired 1017 and 1214 comparison](../paired-k5-1214.md).** For cold Fast bursts on two TP4 engines, 1214 delivered **28.1% more output tokens/s** at eight concurrent requests. At one request the direction varied across repeats. Each request used 64,000 input tokens and generated exactly 2,048. Both the model and vLLM changed. We cannot isolate a weights effect.
 
-At eight requests, median time to first visible text fell from 2.000 to 1.483 seconds and median completion time fell from 11.146 to 8.012 seconds. These are medians of three burst medians. The warm comparison below used a different workload.
+At eight requests, median time to first visible text fell from 2.000 to 1.483 seconds and median completion time fell from 11.146 to 8.012 seconds. For each latency, we timed each request from its own dispatch, took the median across eight requests, then took the median across three bursts. Throughput uses the whole burst, from the first dispatch to the last completion. The warm comparison below used a different workload.
 
 ![At width eight, all six 1214 bursts across the opening and restored runs outpaced the three 1017 bursts. At width one the ranges overlap.](figures/throughput.svg)
 
@@ -51,7 +47,7 @@ Across [120 groups](../../results/1214-paired-k5/coverage.csv), 27,933 of 27,934
 
 ### Warm first text and synthetic repetition both increased
 
-**Paired 1017 and 1214 comparison.** The warm cases used engine 0, one cold request and five warm two-token answers each. Across four Chat and Responses cases, median first text took 22 to 41 ms longer on 1214. The Think replay sent requests directly to both engines.
+**Paired 1017 and 1214 comparison.** The warm cases used engine 0, one cold request and five warm two-token answers each. Comparing [each Chat and Responses case](../paired-k5-1214.md#four-warm-case-medians-were-22-to-41-ms-slower-on-1214) with its 1017 counterpart, median first text took 22 to 41 ms longer on 1214. The Think replay sent requests directly to both engines.
 
 | Separate workloads | 1017 | 1214 |
 |---|---:|---:|
@@ -159,6 +155,6 @@ python3 -B "$tool/mixed_report.py" --svg "$work/mixed.svg"
 cmp "$docs/mixed-load-1214.svg" "$work/mixed.svg"
 ```
 
-Expect 27,933 completions, 969 core and 30 supplemental Engram observations (999 total), `controls-stable` for profiling and `inconclusive` for both tuning comparisons. Both diffs should be empty. The [report generator](../../reproduce/report1214.py) verifies the four packages before reading the tables. These checks cannot recover raw GPU events, rerun inference or confirm service health.
+Expect 27,933 completions, 969 core and 30 supplemental Engram observations (999 total), `controls-stable` for profiling and `inconclusive` for both tuning comparisons. Both directory comparisons and all four individual SVG comparisons should finish silently. The [report generator](../../reproduce/report1214.py) checks four inputs before drawing the throughput and latency charts. It reads the plotted values from `1214-paired-k5` and `1214-single-stream` and also verifies `1214-profile-controls` and `1214-prefix-replay`. These checks cannot recover raw GPU events, rerun inference or confirm service health.
 
 See the [deployment and Engram checks](../launching-1214.md#recompute-the-deployment-and-engram-comparisons-offline) and the [profiling checks](../profile-1214.md#verify-the-controls-and-redraw-the-figure-offline). The [three-arm rehearsal](../launching-1214.md#run-a-three-arm-rehearsal) uses synthetic fixtures. It tests the harness only. The [hardware procedure](../launching-1214.md#capture-on-an-authorized-already-isolated-engine) requires separate qualification.

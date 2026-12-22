@@ -1,7 +1,9 @@
 <!-- register: benchmark report | reader: inference researchers | consumed: decide whether to test adaptive verification under sustained arrivals -->
 # Adaptive K5 missed the 5% throughput target at 16 concurrent requests
 
-**Adaptive verification improved median paired throughput by 0.80% against the opening fixed K5 run. Against the restored fixed K5 run it lost 0.03%.** It beat the first control in five of five bursts and the second in two of five. The [planned comparison](adaptive-verification.md#interpret-the-16-request-comparison) required at least 5% improvement and four wins against each control. We kept fixed K5 and skipped the scheduled-arrivals test.
+[Repeat the test](adaptive-verification.md) · [All 1214 experiments](1214/README.md)
+
+**At 16 concurrent requests, median paired throughput with adaptive K5 was 0.80% higher than the opening fixed run and 0.03% lower than the restored run.** The fixed runs differed by 0.90%, and background load varied. Adaptive K5 beat the first control in five of five bursts and the second in two of five. The [planned comparison](adaptive-verification.md#interpret-the-16-request-comparison) required at least 5% improvement and four wins against each control. We kept fixed K5 and skipped the scheduled-arrivals test.
 
 DeepSeek V4.1 Flash 1214 ran on one four-GPU B200 engine with vLLM 0.35.0. Each request supplied 64,000 cold input tokens and asked the model to count upward for 2,048 output tokens. The model accepted more than 99.6% of verified draft tokens at concurrency 16. This workload gave adaptive verification little opportunity to skip checks. Results could differ for less predictable completions.
 

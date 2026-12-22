@@ -1,6 +1,8 @@
 <!-- register: reproduction guide | reader: inference developers | consumed: run and score a comparison -->
 # Measure interactive delay while batch work runs
 
+[Read the 1214 results](mixed-load-1214.md) · [Choose another client](../reproduce/README.md)
+
 Use Python 3.10 or newer from the repository root with a trusted Chat Completions server. Set `SERVER_ROOT`, `MODEL` and `NEW_DIRECTORY` (a path that does not yet exist). Choose a different positive integer `RUN_ID` for each attempt on a warm server. The client sends any inherited `OPENAI_API_KEY` to both the tokenization and chat endpoints. The example clears it. For remote authentication use HTTPS and a credential scoped to that server.
 
 ```sh

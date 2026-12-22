@@ -1,6 +1,8 @@
 <!-- register: experiment guide | reader: inference researchers | consumed: reproduce a paired screen -->
 # Compare fixed and adaptive verification under concurrency
 
+[Read the 1214 results](adaptive-verification-1214.md) · [Choose another client](../reproduce/README.md)
+
 The [baseline](../configs/1214/baseline.json) uses five DSpark draft tokens. The candidate changes only `enable_adaptive_verification` to `true` in `--speculative-config`. Keep the same weights, four GPUs, engine flags and request mix. Test a single isolated engine directly. The client does not switch the engine.
 
 ## Run the same prompt sets on each engine start
